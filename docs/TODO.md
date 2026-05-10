@@ -19,13 +19,23 @@
 ## Phase 2 (Planned)
 
 - [ ] Mobile pinch zoom
+- [ ] Image hint system (stamp clue with visual reference)
 - [ ] Custom constellation creation (user-defined)
+  - [ ] Disclaimer/terms step before publish (UGC liability notice)
 - [ ] Constellation artwork per constellation (replace placeholders)
 - [ ] Particle theming system
 - [ ] Server-side verification (Supabase)
 - [ ] Adventure journal integration with FeTreeOS
 - [ ] Bounding box interaction mode expansion (enter/exit)
 - [ ] Sound design
+
+## UGC Policy (Custom Constellation)
+
+User-generated constellations require a disclaimer step before publishing:
+- Content responsibility belongs to the creator
+- Prohibited: copyrighted images, offensive content, personal information
+- Platform reserves the right to remove violating content
+- Implementation: modal confirmation with checkbox before submission
 
 ## Known Issues
 
