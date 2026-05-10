@@ -1,4 +1,7 @@
-// Test stamps — answers: tree, river, silence, moon, wind, star, rain, shadow, echo
+// Test stamps
+// Arbor: tree, river, silence, moon, wind
+// Noctis: star, rain, shadow, echo
+// Chroma: 빨강, 파랑, 노랑
 export const stamps = [
   {
     id: 'stamp-001',
@@ -63,6 +66,30 @@ export const stamps = [
     clue: '말하면 되돌아온다. 하지만 똑같지는 않다.',
     hash: '092c79e8f80e559e404bcf660c48f3522b67aba9ff1484b0367e1a4ddef7431d',
   },
+  {
+    id: 'stamp-010',
+    x: 1600,
+    y: 400,
+    clue: '이것은 무슨 색일까요?',
+    image: '/hints/stamp-010.svg',
+    hash: '91515f9862243a0c4e9f5b593515dbb3fedce3f8347814e73795cce98d70b9f7',
+  },
+  {
+    id: 'stamp-011',
+    x: 1900,
+    y: 550,
+    clue: '이것은 무슨 색일까요?',
+    image: '/hints/stamp-011.svg',
+    hash: '5751d675c232e47a836a3625e9701b742a81735f269223f7f910f5e35a46446c',
+  },
+  {
+    id: 'stamp-012',
+    x: 2200,
+    y: 350,
+    clue: '이것은 무슨 색일까요?',
+    image: '/hints/stamp-012.svg',
+    hash: 'abfa58fa6970af91e0a0350c37c888370d88e9e136bb4d567c67cfc497a767ae',
+  },
 ];
 
 // Constellation definitions
@@ -80,6 +107,13 @@ export const constellations = [
     stamps: [5, 6, 7, 8],
     lines: [[5, 6], [6, 8], [8, 7], [7, 5]],
     art: 'M750,300 C820,350 900,420 900,500 C900,580 850,650 800,700 C750,750 650,780 550,750 C450,720 400,650 400,580 C400,500 450,420 520,380 C590,340 680,300 750,300 Z M750,400 C720,430 680,470 680,520 C680,570 720,600 750,620 C780,600 820,570 820,520 C820,470 780,430 750,400 Z',
+  },
+  {
+    id: 'const-003',
+    name: 'Chroma',
+    stamps: [9, 10, 11],
+    lines: [[9, 10], [10, 11], [11, 9]],
+    art: 'M1600,400 C1650,350 1750,320 1900,350 C1950,360 2050,380 2100,400 C2150,420 2200,380 2200,350 L2200,350 C2180,400 2150,450 2100,480 C2000,530 1900,550 1800,520 C1700,490 1620,450 1600,400 Z',
   },
 ];
 

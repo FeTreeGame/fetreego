@@ -26,6 +26,14 @@ export function showPanel(container) {
   panelEl = document.createElement('div');
   panelEl.id = 'panel';
 
+  if (s.image) {
+    const img = document.createElement('img');
+    img.className = 'clue-image';
+    img.src = s.image;
+    img.draggable = false;
+    panelEl.appendChild(img);
+  }
+
   const clueEl = document.createElement('div');
   clueEl.className = 'clue';
   clueEl.textContent = s.clue;
