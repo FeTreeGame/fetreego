@@ -1,3 +1,8 @@
+:root {
+  --cursor-default: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="6" fill="none" stroke="rgba(180,210,255,0.7)" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="rgba(180,210,255,0.9)"/></svg>') 10 10, crosshair;
+  --cursor-interact: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="6" fill="none" stroke="rgba(255,215,0,0.8)" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="rgba(255,215,0,0.9)"/></svg>') 10 10, pointer;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -69,7 +74,7 @@ body {
   height: 100%;
   overflow: hidden;
   position: relative;
-  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="6" fill="none" stroke="rgba(180,210,255,0.7)" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="rgba(180,210,255,0.9)"/></svg>') 10 10, crosshair;
+  cursor: var(--cursor-default);
   z-index: 1;
 }
 
@@ -141,7 +146,7 @@ body {
   stroke: rgba(100, 160, 255, 0.15);
   stroke-width: 1;
   stroke-dasharray: 6 4;
-  cursor: pointer;
+  cursor: var(--cursor-interact);
   transition: stroke 0.3s, fill 0.3s;
 }
 
@@ -151,7 +156,7 @@ body {
 }
 
 .stamp-dot {
-  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="6" fill="none" stroke="rgba(255,215,0,0.8)" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="rgba(255,215,0,0.9)"/></svg>') 10 10, pointer;
+  cursor: var(--cursor-interact);
 }
 
 .stamp-dot-visual {

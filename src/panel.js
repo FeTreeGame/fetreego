@@ -2,6 +2,7 @@ import { stamps } from './stamps.js';
 import { collected, saveCollected, hashAnswer, interaction, cinematic } from './state.js';
 import { updateDots, checkConstellation } from './map.js';
 import { jumpToConstellation } from './camera.js';
+import { sfxCollect, sfxWrong, sfxConstellation } from './sound.js';
 
 let panelEl = null;
 let countEl = null;
@@ -87,11 +88,14 @@ export function showPanel(container) {
         updateCount();
         const completedConst = checkConstellation();
         if (completedConst) {
+          sfxConstellation();
           playConstellationCinematic(completedConst, container);
         } else {
+          sfxCollect();
           showPanel(container);
         }
       } else {
+        sfxWrong();
         wrongEl.textContent = '...';
         setTimeout(() => { wrongEl.textContent = ''; }, 1500);
       }

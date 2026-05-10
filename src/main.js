@@ -7,6 +7,7 @@ import { createCounter, updateCount, showPanel, removePanel, playConstellationCi
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
 import { createControls } from './controls.js';
+import { sfxClick } from './sound.js';
 
 const app = document.getElementById('app');
 
@@ -26,6 +27,7 @@ mapContainer.addEventListener('pointerdown', (e) => {
   pointerDownTarget = e.target;
   const dot = e.target.closest('.stamp-dot');
   if (dot) {
+    sfxClick();
     interaction.activeStamp = parseInt(dot.dataset.index);
     updateDots(interaction.activeStamp);
     showPanel(app);
@@ -56,6 +58,7 @@ mapContainer.addEventListener('pointerup', (e) => {
   if (wasClick && pointerDownTarget) {
     const bbox = pointerDownTarget.closest('.constellation-bbox');
     if (bbox) {
+      sfxClick();
       const ci = parseInt(bbox.dataset.constellation);
       jumpToConstellation(constellations[ci]);
     } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#panel')) {
