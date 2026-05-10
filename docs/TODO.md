@@ -1,43 +1,44 @@
 # FeTreeGO — TODO
 
-## Phase 1 (Current)
+## Phase 1 (현재)
 
-- [x] Horizontal infinite scroll (2-layer wrap)
-- [x] Stamp collection with hash verification
-- [x] Constellation line drawing on completion
-- [x] Constellation artwork placeholder (stroke-dasharray animation)
-- [x] Collection handbook (overlay, constellation preview, stamp detail)
-- [x] Viewport lerp + drag inertia
-- [x] Scale-to-fit constellation jump
-- [x] Mouse particles + star twinkle
-- [x] Toggle controls (grid, particles, lerp)
-- [x] Timestamp logging for stamp collection
-- [x] Constellation bounding box visualization + click-to-jump
-- [x] Cinematic reveal (letterbox + focus) on constellation completion
-- [x] Modular code structure
+- [x] 수평 무한 스크롤 (2-layer wrap)
+- [x] 스탬프 수집 + 해시 검증
+- [x] 별자리 라인 드로잉 (완성 시)
+- [x] 별자리 아트워크 플레이스홀더 (stroke-dasharray 애니메이션)
+- [x] 도감 (오버레이, 별자리 프리뷰, 스탬프 상세)
+- [x] 뷰포트 보간 + 드래그 관성
+- [x] 별자리 화면 맞춤 점프
+- [x] 마우스 파티클 + 별 반짝임
+- [x] 토글 컨트롤 (그리드, 파티클, 보간)
+- [x] 스탬프 수집 타임스탬프 기록
+- [x] 별자리 바운딩 박스 시각화 + 클릭 점프
+- [x] 시네마틱 연출 (레터박스 + 포커스) 별자리 완성 시
+- [x] 모듈 분리 구조
 
-## Phase 2 (Planned)
+## Phase 2 (예정)
 
-- [ ] Mobile pinch zoom
-- [ ] Image hint system (stamp clue with visual reference)
-- [ ] Custom constellation creation (user-defined)
-  - [ ] Disclaimer/terms step before publish (UGC liability notice)
-- [ ] Constellation artwork per constellation (replace placeholders)
-- [ ] Particle theming system
-- [ ] Server-side verification (Supabase)
-- [ ] Adventure journal integration with FeTreeOS
-- [ ] Bounding box interaction mode expansion (enter/exit)
-- [ ] Sound design
+- [ ] 모바일 핀치 줌
+- [ ] 이미지 힌트 시스템 (정적 이미지 + 텍스트 답변)
+- [ ] 유저 커스텀 별자리 생성
+  - [ ] 게시 전 면책 안내문 확인 단계 (UGC 책임 고지)
+- [ ] 별자리별 고유 아트워크 (플레이스홀더 교체)
+- [ ] 파티클 테마 시스템
+- [ ] 서버사이드 검증 (Supabase)
+- [ ] 모험 일지 — FeTreeOS 연동
+- [ ] 바운딩 박스 상호작용 확장 (진입/퇴장 모드)
+- [ ] 사운드 디자인
+- [ ] 카메라 환경 감지 (밝기/색상 기반 조건부 통과)
 
-## UGC Policy (Custom Constellation)
+## UGC 정책 (커스텀 별자리)
 
-User-generated constellations require a disclaimer step before publishing:
-- Content responsibility belongs to the creator
-- Prohibited: copyrighted images, offensive content, personal information
-- Platform reserves the right to remove violating content
-- Implementation: modal confirmation with checkbox before submission
+유저 생성 별자리는 게시 전 면책 단계를 거침:
+- 콘텐츠 책임은 제작자에게 귀속
+- 금지: 저작권 이미지, 부적절한 콘텐츠, 개인정보
+- 플랫폼은 위반 콘텐츠 삭제 권한 보유
+- 구현: 체크박스 확인 모달 → 제출
 
-## Known Issues
+## 알려진 이슈
 
-- Large panX values accumulate during long drag sessions (normalized on drag end)
-- Constellation artwork path lengths must match stroke-dasharray value (5000)
+- 긴 드래그 시 panX 값 누적 (드래그 종료 시 정규화)
+- 별자리 아트워크 경로 길이와 stroke-dasharray 값(5000) 일치 필요
