@@ -1,0 +1,52 @@
+# FeTreeGO
+
+Stamp map exploration prototype. Vanilla JS + Vite.
+
+## Architecture
+
+Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collection via hash verification, constellation system.
+
+| File | Role |
+|------|------|
+| `src/main.js` | Composition layer — imports, event binding, init |
+| `src/state.js` | Shared state — camera, interaction, toggles, collected map, hashAnswer |
+| `src/map.js` | Map creation, dot rendering, constellation build, transform |
+| `src/camera.js` | Viewport control — drag inertia, lerp jump, zoom |
+| `src/panel.js` | Stamp panel — clue, answer input, cinematic reveal |
+| `src/collection.js` | Handbook overlay — constellation list, stamp detail drill-down |
+| `src/stamps.js` | Stamp/constellation data definitions |
+| `src/particles.js` | Mouse particle canvas overlay |
+| `src/stars.js` | Background star field |
+| `src/controls.js` | Toggle buttons (grid, particles, lerp) |
+| `src/style.css` | All styles |
+| `tools/hash.html` | SHA-256 hash generator for stamp answers |
+
+## Key Patterns
+
+- **Horizontal wrap**: 2 map layers (primary + dup), renderX via modulo, panX normalized on drag end
+- **Dup layer**: `pointer-events: none` except `.stamp-dot` and `.constellation-bbox`
+- **Hit detection**: Transparent r=20 hit circles + visual circles (pointer-events: none)
+- **Constellation complete**: Per-constellation check, cinematic on first complete (letterbox + jump), fade-in on reload
+- **Cinematic lock**: `cinematic.active` blocks all input during reveal sequence
+- **Answer verification**: Client-side SHA-256 hash comparison
+- **Storage**: `localStorage` key `fetreego-collected` — `Map<stampId, unixTimestamp>`
+
+## Conventions
+
+- Korean clue text, English code
+- No framework dependencies — vanilla JS + Vite only
+- Modular: one concern per file, shared state via imports
+- SVG namespace elements created with `createElementNS`
+
+## Commands
+
+```bash
+npm run dev      # dev server (localhost:3030)
+npm run build    # production build
+npm run preview  # preview production build
+```
+
+## Debug
+
+- Press `1` / `2` to instantly complete constellation 1 (Arbor) / 2 (Noctis)
+- Clear localStorage `fetreego-collected` to reset progress

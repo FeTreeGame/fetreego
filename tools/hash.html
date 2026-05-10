@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>FeTreeGO! Hash Generator</title>
+  <style>
+    body { font-family: monospace; background: #111; color: #eee; padding: 40px; }
+    input { width: 300px; padding: 8px; font-size: 14px; background: #222; border: 1px solid #444; color: #eee; }
+    #result { margin-top: 16px; word-break: break-all; color: #4ade80; cursor: pointer; }
+    p { margin-top: 8px; font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+  <h3>Hash Generator</h3>
+  <input id="input" type="text" placeholder="Enter answer..." autofocus />
+  <div id="result"></div>
+  <p>Click hash to copy. Paste into stamps.js hash field.</p>
+  <script>
+    const input = document.getElementById('input');
+    const result = document.getElementById('result');
+
+    input.addEventListener('input', async () => {
+      const val = input.value.toLowerCase().trim();
+      if (!val) { result.textContent = ''; return; }
+      const encoded = new TextEncoder().encode(val);
+      const buffer = await crypto.subtle.digest('SHA-256', encoded);
+      const hash = Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+      result.textContent = hash;
+    });
+
+    result.addEventListener('click', () => {
+      navigator.clipboard.writeText(result.textContent);
+      result.style.color = '#ffd700';
+      setTimeout(() => result.style.color = '#4ade80', 500);
+    });
+  </script>
+</body>
+</html>

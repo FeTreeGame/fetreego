@@ -1,0 +1,239 @@
+import { stamps, constellations } from './stamps.js';
+import { MAP_W, MAP_H, GRID_SPACING, collected, camera } from './state.js';
+
+const svgNS = 'http://www.w3.org/2000/svg';
+
+function createMapSVG() {
+  const s = document.createElementNS(svgNS, 'svg');
+  s.setAttribute('width', MAP_W);
+  s.setAttribute('height', MAP_H);
+  s.setAttribute('viewBox', `0 0 ${MAP_W} ${MAP_H}`);
+
+  const g = document.createElementNS(svgNS, 'g');
+  g.setAttribute('class', 'grid-group');
+  for (let x = 0; x <= MAP_W; x += GRID_SPACING) {
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', x); line.setAttribute('y1', 0);
+    line.setAttribute('x2', x); line.setAttribute('y2', MAP_H);
+    line.setAttribute('class', 'grid-line');
+    g.appendChild(line);
+  }
+  for (let y = 0; y <= MAP_H; y += GRID_SPACING) {
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', 0); line.setAttribute('y1', y);
+    line.setAttribute('x2', MAP_W); line.setAttribute('y2', y);
+    line.setAttribute('class', 'grid-line');
+    g.appendChild(line);
+  }
+  s.appendChild(g);
+  return s;
+}
+
+export let mapContainer;
+export let mapLayer;
+export let mapLayerDup;
+export let svg;
+export let dotElements;
+export let dupDotElements;
+
+let constellationGroup;
+const builtConstellations = new Set();
+let boundingBoxElements = [];
+
+export function createMap(container) {
+  mapContainer = document.createElement('div');
+  mapContainer.id = 'map-container';
+  container.appendChild(mapContainer);
+
+  mapLayer = document.createElement('div');
+  mapLayer.className = 'map-layer';
+  mapLayer.appendChild(createMapSVG());
+  mapContainer.appendChild(mapLayer);
+
+  mapLayerDup = document.createElement('div');
+  mapLayerDup.className = 'map-layer map-layer--dup';
+  mapLayerDup.appendChild(createMapSVG());
+  mapContainer.appendChild(mapLayerDup);
+
+  svg = mapLayer.querySelector('svg');
+
+  // Constellation group
+  constellationGroup = document.createElementNS(svgNS, 'g');
+  constellationGroup.setAttribute('class', 'constellation');
+  constellationGroup.style.display = 'none';
+  svg.appendChild(constellationGroup);
+
+  // Dup constellation group
+  const dupConst = document.createElementNS(svgNS, 'g');
+  dupConst.setAttribute('class', 'constellation');
+  dupConst.style.display = 'none';
+  mapLayerDup.querySelector('svg').appendChild(dupConst);
+
+  // Bounding boxes
+  const BB_PAD = 80;
+  constellations.forEach((c, ci) => {
+    const xs = c.stamps.map(i => stamps[i].x);
+    const ys = c.stamps.map(i => stamps[i].y);
+    const x = Math.min(...xs) - BB_PAD;
+    const y = Math.min(...ys) - BB_PAD;
+    const w = Math.max(...xs) - Math.min(...xs) + BB_PAD * 2;
+    const h = Math.max(...ys) - Math.min(...ys) + BB_PAD * 2;
+
+    const rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', x);
+    rect.setAttribute('y', y);
+    rect.setAttribute('width', w);
+    rect.setAttribute('height', h);
+    rect.setAttribute('class', 'constellation-bbox');
+    rect.setAttribute('data-constellation', ci);
+    svg.appendChild(rect);
+
+    const dupRect = rect.cloneNode();
+    mapLayerDup.querySelector('svg').appendChild(dupRect);
+
+    boundingBoxElements.push(rect);
+  });
+
+  // Primary dots
+  dotElements = stamps.map((s, i) => {
+    const hit = document.createElementNS(svgNS, 'circle');
+    hit.setAttribute('cx', s.x);
+    hit.setAttribute('cy', s.y);
+    hit.setAttribute('r', 20);
+    hit.setAttribute('fill', 'transparent');
+    hit.setAttribute('class', 'stamp-dot');
+    hit.setAttribute('data-index', i);
+    svg.appendChild(hit);
+
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('cx', s.x);
+    circle.setAttribute('cy', s.y);
+    circle.setAttribute('data-index', i);
+    circle.setAttribute('class', 'stamp-dot-visual');
+    circle.style.pointerEvents = 'none';
+    svg.appendChild(circle);
+    return circle;
+  });
+
+  // Dup dots
+  const dupSvg = mapLayerDup.querySelector('svg');
+  dupDotElements = stamps.map((s, i) => {
+    const hit = document.createElementNS(svgNS, 'circle');
+    hit.setAttribute('cx', s.x);
+    hit.setAttribute('cy', s.y);
+    hit.setAttribute('r', 20);
+    hit.setAttribute('fill', 'transparent');
+    hit.setAttribute('class', 'stamp-dot');
+    hit.setAttribute('data-index', i);
+    dupSvg.appendChild(hit);
+
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('cx', s.x);
+    circle.setAttribute('cy', s.y);
+    circle.setAttribute('class', 'stamp-dot-visual');
+    circle.style.pointerEvents = 'none';
+    dupSvg.appendChild(circle);
+    return circle;
+  });
+}
+
+export function updateDots(activeStamp) {
+  dotElements.forEach((circle, i) => {
+    const s = stamps[i];
+    const done = collected.has(s.id);
+    const active = activeStamp === i;
+    circle.setAttribute('r', done ? 14 : active ? 12 : 10);
+    circle.setAttribute('fill', done ? '#4ade80' : active ? 'rgba(180, 210, 255, 0.9)' : 'rgba(120, 160, 220, 0.6)');
+    circle.setAttribute('stroke', done ? '#86efac' : active ? 'rgba(200, 230, 255, 0.8)' : 'rgba(140, 180, 240, 0.4)');
+    circle.setAttribute('stroke-width', done ? 3 : active ? 3 : 2);
+    circle.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}${active ? ' stamp-dot--active' : ''}`);
+  });
+  dupDotElements.forEach((circle, i) => {
+    const s = stamps[i];
+    const done = collected.has(s.id);
+    circle.setAttribute('r', done ? 14 : 10);
+    circle.setAttribute('fill', done ? '#4ade80' : 'rgba(120, 160, 220, 0.6)');
+    circle.setAttribute('stroke', done ? '#86efac' : 'rgba(140, 180, 240, 0.4)');
+    circle.setAttribute('stroke-width', done ? 3 : 2);
+    circle.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}`);
+  });
+}
+
+export function buildConstellation(c, animate = true) {
+  if (builtConstellations.has(c.id)) return;
+  builtConstellations.add(c.id);
+  constellationGroup.style.display = '';
+
+  const g = document.createElementNS(svgNS, 'g');
+  g.setAttribute('data-constellation', c.id);
+  if (!animate) g.classList.add('constellation--fadein');
+
+  c.lines.forEach(([a, b]) => {
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', stamps[a].x); line.setAttribute('y1', stamps[a].y);
+    line.setAttribute('x2', stamps[b].x); line.setAttribute('y2', stamps[b].y);
+    line.setAttribute('stroke', '#ffd700');
+    line.setAttribute('stroke-width', '1.5');
+    line.setAttribute('opacity', '0.7');
+    line.setAttribute('stroke-linecap', 'round');
+    g.appendChild(line);
+  });
+
+  if (c.art) {
+    const art = document.createElementNS(svgNS, 'path');
+    art.setAttribute('class', 'constellation-art');
+    art.setAttribute('d', c.art);
+    art.setAttribute('fill', 'none');
+    art.setAttribute('stroke', 'rgba(255, 215, 0, 0.3)');
+    art.setAttribute('stroke-width', '1');
+    if (!animate) art.classList.add('constellation-art--instant');
+    g.appendChild(art);
+  }
+
+  constellationGroup.appendChild(g);
+
+  const dupSvg = mapLayerDup.querySelector('svg');
+  const dupConst = dupSvg.querySelector('.constellation');
+  if (dupConst) {
+    dupConst.style.display = '';
+    dupConst.appendChild(g.cloneNode(true));
+  }
+}
+
+export function checkConstellation() {
+  let completed = null;
+  constellations.forEach(c => {
+    const allDone = c.stamps.every(i => collected.has(stamps[i].id));
+    if (allDone && !builtConstellations.has(c.id)) {
+      buildConstellation(c, true);
+      completed = c;
+    }
+  });
+  return completed;
+}
+
+export function restoreConstellations() {
+  constellations.forEach(c => {
+    const allDone = c.stamps.every(i => collected.has(stamps[i].id));
+    if (allDone) buildConstellation(c, false);
+  });
+}
+
+export function normalizePanX() {
+  const scaledW = MAP_W * camera.scale;
+  camera.panX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;
+}
+
+export function applyTransform() {
+  const scaledW = MAP_W * camera.scale;
+  const scaledH = MAP_H * camera.scale;
+  const vh = window.innerHeight;
+
+  const renderX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;
+
+  const vMargin = 200;
+  camera.panY = Math.min(vMargin, Math.max(vh - scaledH - vMargin, camera.panY));
+
+  mapLayer.style.transform = `translate(${renderX}px,${camera.panY}px) scale(${camera.scale})`;
+  mapLayerDup.style.transform = `translate(${renderX + scaledW}px,${camera.panY}px) scale(${camera.scale})`;
+}

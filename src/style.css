@@ -1,0 +1,638 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #050510;
+  color: #e2e8f0;
+  font-family: 'Courier New', monospace;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  height: 100dvh;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(25, 33, 80, 0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 30%, rgba(40, 20, 60, 0.3) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 80%, rgba(10, 30, 50, 0.5) 0%, transparent 55%),
+    linear-gradient(180deg, #050510 0%, #0a0f1e 40%, #0d1525 70%, #080d18 100%);
+}
+
+#stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.star--sm {
+  width: 1px;
+  height: 1px;
+  opacity: 0.3;
+}
+
+.star--md {
+  width: 1.5px;
+  height: 1.5px;
+  opacity: 0.5;
+}
+
+.star--lg {
+  width: 2px;
+  height: 2px;
+  opacity: 0.7;
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.star--twinkle {
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.2; }
+  100% { opacity: 0.8; }
+}
+
+#map-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="6" fill="none" stroke="rgba(180,210,255,0.7)" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="rgba(180,210,255,0.9)"/></svg>') 10 10, crosshair;
+  z-index: 1;
+}
+
+.map-layer {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.map-layer--dup {
+  pointer-events: none;
+}
+
+.map-layer--dup .stamp-dot,
+.map-layer--dup .constellation-bbox {
+  pointer-events: auto;
+}
+
+#map-svg,
+.map-layer svg {
+  display: block;
+}
+
+#grid-toggle,
+#particle-toggle,
+#lerp-toggle {
+  position: absolute;
+  top: 20px;
+  z-index: 10;
+}
+
+#grid-toggle {
+  left: 20px;
+}
+
+#particle-toggle {
+  left: 54px;
+}
+
+#lerp-toggle {
+  left: 88px;
+}
+
+#grid-toggle,
+#particle-toggle,
+#lerp-toggle {
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.4);
+  color: rgba(100, 140, 200, 0.5);
+  cursor: pointer;
+  font-size: 11px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+#grid-toggle:hover,
+#particle-toggle:hover,
+#lerp-toggle:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: rgba(160, 200, 255, 0.8);
+}
+
+#grid-toggle.active,
+#particle-toggle.active,
+#lerp-toggle.active {
+  border-color: rgba(100, 160, 255, 0.5);
+  color: rgba(160, 200, 255, 0.7);
+}
+
+.grid-line {
+  stroke: rgba(80, 130, 200, 0.25);
+  stroke-width: 0.5;
+}
+
+.grid-hidden .grid-line,
+.grid-group.grid-hidden .grid-line {
+  stroke: transparent;
+}
+
+.constellation-bbox {
+  fill: transparent;
+  stroke: rgba(100, 160, 255, 0.15);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  cursor: pointer;
+  transition: stroke 0.3s, fill 0.3s;
+}
+
+.constellation-bbox:hover {
+  stroke: rgba(100, 160, 255, 0.4);
+  fill: rgba(100, 160, 255, 0.02);
+}
+
+.stamp-dot {
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="6" fill="none" stroke="rgba(255,215,0,0.8)" stroke-width="1.5"/><circle cx="10" cy="10" r="1.5" fill="rgba(255,215,0,0.9)"/></svg>') 10 10, pointer;
+}
+
+.stamp-dot-visual {
+  transition: r 0.3s, filter 0.3s;
+  filter: drop-shadow(0 0 2px rgba(100, 160, 255, 0.3));
+}
+
+.stamp-dot:hover + .stamp-dot-visual {
+  r: 20;
+  filter: drop-shadow(0 0 8px rgba(100, 200, 255, 0.6));
+}
+
+.stamp-dot--done {
+  filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.5));
+}
+
+.stamp-dot--active {
+  filter: drop-shadow(0 0 10px rgba(160, 200, 255, 0.7));
+}
+
+.constellation line {
+  animation: drawLine 2s ease-out forwards;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.4));
+}
+
+.constellation--fadein line {
+  animation: fadeIn 1.5s ease-out forwards;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fadeIn {
+  to { opacity: 0.7; }
+}
+
+.constellation-art {
+  stroke-dasharray: 5000;
+  stroke-dashoffset: 5000;
+  animation: drawArt 7s ease-out 2s forwards;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.2));
+}
+
+.constellation-art--instant {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: fadeIn 1.5s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes drawArt {
+  to { stroke-dashoffset: 0; }
+}
+
+#panel {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: rgba(8, 12, 24, 0.6);
+  border: 1px solid rgba(60, 80, 120, 0.2);
+  backdrop-filter: blur(10px);
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 300px;
+  max-width: 400px;
+  border-radius: 2px;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(100, 140, 200, 0.08);
+}
+
+.clue {
+  font-size: 13px;
+  color: #8b9dc3;
+  font-style: italic;
+  text-align: center;
+  line-height: 1.7;
+  letter-spacing: 0.3px;
+}
+
+.input-row {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  align-items: center;
+}
+
+#answer {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(60, 80, 120, 0.4);
+  color: #c8d6e5;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 0;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+#answer:focus {
+  border-bottom-color: rgba(100, 160, 255, 0.5);
+}
+
+#submit {
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.4);
+  color: #6b8ab5;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s, color 0.3s, box-shadow 0.3s;
+  border-radius: 2px;
+}
+
+#submit:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: #a8c8f0;
+  box-shadow: 0 0 8px rgba(100, 160, 255, 0.2);
+}
+
+.done-mark {
+  font-size: 20px;
+  color: #4ade80;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+}
+
+.done-date {
+  font-size: 11px;
+  color: rgba(100, 140, 200, 0.5);
+  letter-spacing: 0.3px;
+}
+
+.wrong {
+  font-size: 12px;
+  color: #4a5568;
+  min-height: 16px;
+}
+
+#particle-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+#count {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 11px;
+  color: rgba(100, 140, 200, 0.4);
+  letter-spacing: 1px;
+}
+
+#count span {
+  color: rgba(60, 80, 120, 0.4);
+}
+
+/* Collection button */
+#collection-btn {
+  position: absolute;
+  top: 20px;
+  right: 60px;
+  z-index: 10;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.4);
+  color: rgba(100, 140, 200, 0.5);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+#collection-btn:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: rgba(160, 200, 255, 0.8);
+}
+
+/* Collection overlay — handbook style */
+#collection-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 300;
+  width: 420px;
+  height: 480px;
+  background: rgba(8, 12, 24, 0.6);
+  border: 1px solid rgba(60, 80, 120, 0.2);
+  backdrop-filter: blur(12px);
+  padding: 28px 24px;
+  border-radius: 2px;
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(100, 140, 200, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.collection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  gap: 12px;
+}
+
+.collection-title {
+  flex: 1;
+  font-size: 12px;
+  color: rgba(100, 140, 200, 0.6);
+  letter-spacing: 1px;
+}
+
+.collection-back {
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.4);
+  color: rgba(100, 140, 200, 0.5);
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.collection-back:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: rgba(160, 200, 255, 0.8);
+}
+
+.collection-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.collection-close {
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.4);
+  color: rgba(100, 140, 200, 0.5);
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.collection-close:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: rgba(160, 200, 255, 0.8);
+}
+
+.collection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.collection-item {
+  border: 1px solid rgba(60, 80, 120, 0.2);
+  padding: 20px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.collection-item:hover {
+  border-color: rgba(100, 160, 255, 0.4);
+  background: rgba(100, 160, 255, 0.03);
+}
+
+.collection-item--done {
+  border-color: rgba(74, 222, 128, 0.2);
+}
+
+.collection-item--done:hover {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(74, 222, 128, 0.03);
+}
+
+.collection-item-clue {
+  font-size: 12px;
+  color: #8b9dc3;
+  font-style: italic;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.collection-item-date {
+  font-size: 10px;
+  color: rgba(100, 140, 200, 0.4);
+}
+
+.collection-item--locked {
+  opacity: 0.4;
+}
+
+.collection-item-lock {
+  font-size: 20px;
+  color: rgba(60, 80, 120, 0.5);
+}
+
+.collection-item--constellation {
+  padding: 20px;
+  flex: 1;
+}
+
+.collection-preview {
+  width: 100%;
+  height: 100%;
+  max-height: 300px;
+  margin-bottom: 12px;
+}
+
+.collection-item-name {
+  font-size: 13px;
+  color: #c8d6e5;
+  letter-spacing: 0.5px;
+}
+
+.collection-item-progress {
+  font-size: 10px;
+  color: rgba(100, 140, 200, 0.4);
+  letter-spacing: 1px;
+}
+
+/* Stamp subpanel */
+.collection-jump {
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.3);
+  color: rgba(100, 140, 200, 0.5);
+  padding: 8px 16px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s;
+  align-self: flex-start;
+}
+
+.collection-jump:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: rgba(160, 200, 255, 0.8);
+}
+
+.collection-stamp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.collection-stamp {
+  border: 1px solid rgba(60, 80, 120, 0.2);
+  padding: 14px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.collection-stamp:hover {
+  border-color: rgba(100, 160, 255, 0.4);
+  background: rgba(100, 160, 255, 0.03);
+}
+
+.collection-stamp--done {
+  border-color: rgba(74, 222, 128, 0.2);
+}
+
+.collection-stamp--done:hover {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(74, 222, 128, 0.03);
+}
+
+.collection-stamp-clue {
+  font-size: 12px;
+  color: #8b9dc3;
+  font-style: italic;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.collection-stamp-date {
+  font-size: 10px;
+  color: rgba(100, 140, 200, 0.4);
+  white-space: nowrap;
+}
+
+.collection-stamp--locked {
+  opacity: 0.4;
+  justify-content: center;
+}
+
+/* Letterbox cinematic */
+.letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  z-index: 500;
+  transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.letterbox--top {
+  top: 0;
+}
+
+.letterbox--bottom {
+  bottom: 0;
+}
+
+.letterbox--in {
+  height: 12%;
+}
+
+.letterbox--out {
+  height: 0;
+}
+
+.collection-stamp-lock {
+  font-size: 16px;
+  color: rgba(60, 80, 120, 0.5);
+}

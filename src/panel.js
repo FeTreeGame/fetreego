@@ -1,0 +1,143 @@
+import { stamps } from './stamps.js';
+import { collected, saveCollected, hashAnswer, interaction, cinematic } from './state.js';
+import { updateDots, checkConstellation } from './map.js';
+import { jumpToConstellation } from './camera.js';
+
+let panelEl = null;
+let countEl = null;
+
+export function createCounter(container) {
+  countEl = document.createElement('div');
+  countEl.id = 'count';
+  container.appendChild(countEl);
+}
+
+export function updateCount() {
+  countEl.innerHTML = `${collected.size}<span>/${stamps.length}</span>`;
+}
+
+export function showPanel(container) {
+  removePanel();
+  if (interaction.activeStamp === null) return;
+
+  const s = stamps[interaction.activeStamp];
+  const done = collected.has(s.id);
+
+  panelEl = document.createElement('div');
+  panelEl.id = 'panel';
+
+  const clueEl = document.createElement('div');
+  clueEl.className = 'clue';
+  clueEl.textContent = s.clue;
+  panelEl.appendChild(clueEl);
+
+  if (done) {
+    const mark = document.createElement('div');
+    mark.className = 'done-mark';
+    mark.innerHTML = '&#10003;';
+    panelEl.appendChild(mark);
+
+    const ts = collected.get(s.id);
+    if (ts) {
+      const dateEl = document.createElement('div');
+      dateEl.className = 'done-date';
+      const d = new Date(ts);
+      dateEl.textContent = d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      panelEl.appendChild(dateEl);
+    }
+  } else {
+    const row = document.createElement('div');
+    row.className = 'input-row';
+
+    const input = document.createElement('input');
+    input.id = 'answer';
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+
+    const btn = document.createElement('button');
+    btn.id = 'submit';
+    btn.innerHTML = '&rarr;';
+
+    row.appendChild(input);
+    row.appendChild(btn);
+    panelEl.appendChild(row);
+
+    const wrongEl = document.createElement('div');
+    wrongEl.id = 'wrong';
+    wrongEl.className = 'wrong';
+    panelEl.appendChild(wrongEl);
+
+    const doSubmit = async () => {
+      const val = input.value.trim();
+      if (!val) return;
+      const hashed = await hashAnswer(val);
+      if (hashed === s.hash) {
+        collected.set(s.id, Date.now());
+        saveCollected();
+        updateDots(interaction.activeStamp);
+        updateCount();
+        const completedConst = checkConstellation();
+        if (completedConst) {
+          playConstellationCinematic(completedConst, container);
+        } else {
+          showPanel(container);
+        }
+      } else {
+        wrongEl.textContent = '...';
+        setTimeout(() => { wrongEl.textContent = ''; }, 1500);
+      }
+    };
+
+    btn.addEventListener('click', doSubmit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doSubmit();
+    });
+
+    setTimeout(() => input.focus(), 0);
+  }
+
+  container.appendChild(panelEl);
+}
+
+export function removePanel() {
+  if (panelEl) {
+    panelEl.remove();
+    panelEl = null;
+  }
+}
+
+export function playConstellationCinematic(c, container) {
+  cinematic.active = true;
+  removePanel();
+
+  const topBar = document.createElement('div');
+  topBar.className = 'letterbox letterbox--top';
+  const bottomBar = document.createElement('div');
+  bottomBar.className = 'letterbox letterbox--bottom';
+  container.appendChild(topBar);
+  container.appendChild(bottomBar);
+
+  requestAnimationFrame(() => {
+    topBar.classList.add('letterbox--in');
+    bottomBar.classList.add('letterbox--in');
+  });
+
+  setTimeout(() => {
+    jumpToConstellation(c);
+  }, 400);
+
+  setTimeout(() => {
+    topBar.classList.remove('letterbox--in');
+    bottomBar.classList.remove('letterbox--in');
+    topBar.classList.add('letterbox--out');
+    bottomBar.classList.add('letterbox--out');
+  }, 4000);
+
+  setTimeout(() => {
+    topBar.remove();
+    bottomBar.remove();
+    cinematic.active = false;
+    showPanel(container);
+  }, 4600);
+}
