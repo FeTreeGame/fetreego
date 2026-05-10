@@ -11,20 +11,17 @@ function createMapSVG() {
 
   const g = document.createElementNS(svgNS, 'g');
   g.setAttribute('class', 'grid-group');
+  let d = '';
   for (let x = 0; x <= MAP_W; x += GRID_SPACING) {
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('x1', x); line.setAttribute('y1', 0);
-    line.setAttribute('x2', x); line.setAttribute('y2', MAP_H);
-    line.setAttribute('class', 'grid-line');
-    g.appendChild(line);
+    d += `M${x},0V${MAP_H}`;
   }
   for (let y = 0; y <= MAP_H; y += GRID_SPACING) {
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('x1', 0); line.setAttribute('y1', y);
-    line.setAttribute('x2', MAP_W); line.setAttribute('y2', y);
-    line.setAttribute('class', 'grid-line');
-    g.appendChild(line);
+    d += `M0,${y}H${MAP_W}`;
   }
+  const path = document.createElementNS(svgNS, 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('class', 'grid-line');
+  g.appendChild(path);
   s.appendChild(g);
   return s;
 }
@@ -94,47 +91,29 @@ export function createMap(container) {
     boundingBoxElements.push(rect);
   });
 
-  // Primary dots
-  dotElements = stamps.map((s, i) => {
-    const hit = document.createElementNS(svgNS, 'circle');
-    hit.setAttribute('cx', s.x);
-    hit.setAttribute('cy', s.y);
-    hit.setAttribute('r', 20);
-    hit.setAttribute('fill', 'transparent');
-    hit.setAttribute('class', 'stamp-dot');
-    hit.setAttribute('data-index', i);
-    svg.appendChild(hit);
+  function createDots(targetSvg) {
+    return stamps.map((s, i) => {
+      const hit = document.createElementNS(svgNS, 'circle');
+      hit.setAttribute('cx', s.x);
+      hit.setAttribute('cy', s.y);
+      hit.setAttribute('r', 20);
+      hit.setAttribute('fill', 'transparent');
+      hit.setAttribute('class', 'stamp-dot');
+      hit.setAttribute('data-index', i);
+      targetSvg.appendChild(hit);
 
-    const circle = document.createElementNS(svgNS, 'circle');
-    circle.setAttribute('cx', s.x);
-    circle.setAttribute('cy', s.y);
-    circle.setAttribute('data-index', i);
-    circle.setAttribute('class', 'stamp-dot-visual');
-    circle.style.pointerEvents = 'none';
-    svg.appendChild(circle);
-    return circle;
-  });
+      const circle = document.createElementNS(svgNS, 'circle');
+      circle.setAttribute('cx', s.x);
+      circle.setAttribute('cy', s.y);
+      circle.setAttribute('class', 'stamp-dot-visual');
+      circle.style.pointerEvents = 'none';
+      targetSvg.appendChild(circle);
+      return circle;
+    });
+  }
 
-  // Dup dots
-  const dupSvg = mapLayerDup.querySelector('svg');
-  dupDotElements = stamps.map((s, i) => {
-    const hit = document.createElementNS(svgNS, 'circle');
-    hit.setAttribute('cx', s.x);
-    hit.setAttribute('cy', s.y);
-    hit.setAttribute('r', 20);
-    hit.setAttribute('fill', 'transparent');
-    hit.setAttribute('class', 'stamp-dot');
-    hit.setAttribute('data-index', i);
-    dupSvg.appendChild(hit);
-
-    const circle = document.createElementNS(svgNS, 'circle');
-    circle.setAttribute('cx', s.x);
-    circle.setAttribute('cy', s.y);
-    circle.setAttribute('class', 'stamp-dot-visual');
-    circle.style.pointerEvents = 'none';
-    dupSvg.appendChild(circle);
-    return circle;
-  });
+  dotElements = createDots(svg);
+  dupDotElements = createDots(mapLayerDup.querySelector('svg'));
 }
 
 export function updateDots(activeStamp) {

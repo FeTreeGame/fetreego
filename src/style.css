@@ -92,29 +92,10 @@ body {
   display: block;
 }
 
-#grid-toggle,
-#particle-toggle,
-#lerp-toggle {
+.toggle-btn {
   position: absolute;
   top: 20px;
   z-index: 10;
-}
-
-#grid-toggle {
-  left: 20px;
-}
-
-#particle-toggle {
-  left: 54px;
-}
-
-#lerp-toggle {
-  left: 88px;
-}
-
-#grid-toggle,
-#particle-toggle,
-#lerp-toggle {
   width: 28px;
   height: 28px;
   background: none;
@@ -130,21 +111,22 @@ body {
   transition: border-color 0.3s, color 0.3s;
 }
 
-#grid-toggle:hover,
-#particle-toggle:hover,
-#lerp-toggle:hover {
+.toggle-btn:hover {
   border-color: rgba(100, 160, 255, 0.6);
   color: rgba(160, 200, 255, 0.8);
 }
 
-#grid-toggle.active,
-#particle-toggle.active,
-#lerp-toggle.active {
+.toggle-btn.active {
   border-color: rgba(100, 160, 255, 0.5);
   color: rgba(160, 200, 255, 0.7);
 }
 
+#grid-toggle { left: 20px; }
+#particle-toggle { left: 54px; }
+#lerp-toggle { left: 88px; }
+
 .grid-line {
+  fill: none;
   stroke: rgba(80, 130, 200, 0.25);
   stroke-width: 0.5;
 }

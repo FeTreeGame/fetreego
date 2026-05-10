@@ -29,10 +29,6 @@ export const camera = {
 export const interaction = {
   activeStamp: null,
   isDragging: false,
-  dragStartX: 0,
-  dragStartY: 0,
-  panStartX: 0,
-  panStartY: 0,
 };
 
 // Feature toggles

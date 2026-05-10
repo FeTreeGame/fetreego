@@ -34,21 +34,25 @@ export function createParticles(container) {
   });
 
   function animate() {
+    if (particles.length === 0) {
+      requestAnimationFrame(animate);
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = particles.length - 1; i >= 0; i--) {
+    let alive = 0;
+    for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
       p.life -= 0.012;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
+      if (p.life <= 0) continue;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 255, 255, ${p.life * 0.5})`;
       ctx.fill();
+      particles[alive++] = p;
     }
+    particles.length = alive;
     requestAnimationFrame(animate);
   }
   animate();

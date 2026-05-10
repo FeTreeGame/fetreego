@@ -83,5 +83,3 @@ export const constellations = [
   },
 ];
 
-// Legacy export for compatibility
-export const constellation = constellations[0].lines;

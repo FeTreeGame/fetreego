@@ -1,42 +1,25 @@
 import { toggles } from './state.js';
 
 export function createControls(container) {
-  // Grid toggle
-  const gridToggle = document.createElement('button');
-  gridToggle.id = 'grid-toggle';
-  gridToggle.textContent = '#';
-  gridToggle.className = 'active';
-  container.appendChild(gridToggle);
+  const defs = [
+    { id: 'grid-toggle', label: '#', toggle: 'grid', onToggle: (v) => {
+      document.querySelectorAll('.grid-group').forEach(g => g.classList.toggle('grid-hidden', !v));
+    }},
+    { id: 'particle-toggle', label: '*', toggle: 'particles' },
+    { id: 'lerp-toggle', label: '~', toggle: 'lerp' },
+  ];
 
-  gridToggle.addEventListener('click', () => {
-    toggles.grid = !toggles.grid;
-    document.querySelectorAll('.grid-group').forEach(g => {
-      g.classList.toggle('grid-hidden', !toggles.grid);
+  defs.forEach(({ id, label, toggle, onToggle }) => {
+    const btn = document.createElement('button');
+    btn.id = id;
+    btn.className = 'toggle-btn active';
+    btn.textContent = label;
+    container.appendChild(btn);
+
+    btn.addEventListener('click', () => {
+      toggles[toggle] = !toggles[toggle];
+      btn.classList.toggle('active', toggles[toggle]);
+      if (onToggle) onToggle(toggles[toggle]);
     });
-    gridToggle.classList.toggle('active', toggles.grid);
-  });
-
-  // Particle toggle
-  const particleToggle = document.createElement('button');
-  particleToggle.id = 'particle-toggle';
-  particleToggle.textContent = '*';
-  particleToggle.className = 'active';
-  container.appendChild(particleToggle);
-
-  particleToggle.addEventListener('click', () => {
-    toggles.particles = !toggles.particles;
-    particleToggle.classList.toggle('active', toggles.particles);
-  });
-
-  // Lerp toggle
-  const lerpToggle = document.createElement('button');
-  lerpToggle.id = 'lerp-toggle';
-  lerpToggle.textContent = '~';
-  lerpToggle.className = 'active';
-  container.appendChild(lerpToggle);
-
-  lerpToggle.addEventListener('click', () => {
-    toggles.lerp = !toggles.lerp;
-    lerpToggle.classList.toggle('active', toggles.lerp);
   });
 }

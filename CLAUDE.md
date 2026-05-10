@@ -30,6 +30,10 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Cinematic lock**: `cinematic.active` blocks all input during reveal sequence
 - **Answer verification**: Client-side SHA-256 hash comparison
 - **Storage**: `localStorage` key `fetreego-collected` — `Map<stampId, unixTimestamp>`
+- **Grid**: Single `<path>` element (not individual lines) for DOM efficiency
+- **Particles**: Swap-and-pop compaction, early return when empty
+- **Click vs drag**: pointerdown records target, pointerup checks Manhattan distance ≤10px
+- **Zoom**: Viewport-center based (not focal-point)
 
 ## Conventions
 
