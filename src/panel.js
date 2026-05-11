@@ -1,7 +1,7 @@
 import { stamps } from './stamps.js';
 import { collected, saveCollected, hashAnswer, interaction, cinematic, focus } from './state.js';
-import { updateDots, checkConstellation, buildConstellation, selectStamp, hoverStamp, unhoverStamp } from './map.js';
-import { jumpToConstellation } from './camera.js';
+import { updateDots, checkConstellation, buildConstellation, selectStamp, deselectStamp, hoverStamp, unhoverStamp, exitFocus } from './map.js';
+import { jumpToConstellation, setAlign, clearSavedViewport } from './camera.js';
 import { playSFX } from './sound.js';
 
 let panelEl = null;
@@ -323,9 +323,15 @@ export function showFocusHint(si) {
         saveCollected();
         updateDots(interaction.activeStamp);
         updateCount();
-        playSFX('collect');
-        showFocusHint(si);
-        refreshFocusStampList();
+        const completedConst = checkConstellation();
+        if (completedConst) {
+          playSFX('constellation');
+          playFocusCinematic(completedConst, document.getElementById('app'));
+        } else {
+          playSFX('collect');
+          showFocusHint(si);
+          refreshFocusStampList();
+        }
       } else {
         playSFX('wrong');
         wrongEl.textContent = '...';
@@ -340,6 +346,56 @@ export function showFocusHint(si) {
 
     setTimeout(() => input.focus(), 0);
   }
+}
+
+let onFocusExit = null;
+
+export function setFocusExitCallback(cb) {
+  onFocusExit = cb;
+}
+
+export function playFocusCinematic(c, container) {
+  cinematic.active = true;
+  const prevAlign = 'leftFit';
+  setAlign('center');
+  removeFocusPanel();
+  interaction.activeStamp = null;
+  updateDots(interaction.activeStamp);
+  deselectStamp();
+  exitFocus();
+
+  const topBar = document.createElement('div');
+  topBar.className = 'letterbox letterbox--top';
+  const bottomBar = document.createElement('div');
+  bottomBar.className = 'letterbox letterbox--bottom';
+  container.appendChild(topBar);
+  container.appendChild(bottomBar);
+
+  topBar.offsetHeight;
+  topBar.classList.add('letterbox--in');
+  bottomBar.classList.add('letterbox--in');
+  jumpToConstellation(c, null, true);
+
+  setTimeout(() => {
+    buildConstellation(c, true);
+  }, 850);
+
+  setTimeout(() => {
+    topBar.classList.remove('letterbox--in');
+    topBar.classList.add('letterbox--out');
+    bottomBar.classList.remove('letterbox--in');
+    bottomBar.classList.add('letterbox--out');
+    jumpToConstellation(c);
+  }, 4500);
+
+  setTimeout(() => {
+    topBar.remove();
+    bottomBar.remove();
+    cinematic.active = false;
+    setAlign(prevAlign);
+    clearSavedViewport();
+    if (onFocusExit) onFocusExit();
+  }, 5350);
 }
 
 export function removeFocusPanel() {

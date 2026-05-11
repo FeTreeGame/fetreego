@@ -2,7 +2,7 @@ import { camera, interaction, collected, saveCollected, cinematic, focus } from 
 import { stamps, constellations } from './stamps.js';
 import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity, enterFocus, exitFocus, selectStamp, deselectStamp } from './map.js';
 import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping, saveViewport, restoreViewport } from './camera.js';
-import { createCounter, updateCount, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel, showFocusHint } from './panel.js';
+import { createCounter, updateCount, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel, showFocusHint, setFocusExitCallback, playFocusCinematic } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
 import { createControls, showExitButton, hideExitButton } from './controls.js';
@@ -71,7 +71,7 @@ mapContainer.addEventListener('pointerup', (e) => {
       jumpToConstellation(c, bbox);
       enterFocus(c);
       showFocusPanel(app, c);
-      showExitButton(() => {
+      const doExit = () => {
         removeFocusPanel();
         removePanel(true);
         interaction.activeStamp = null;
@@ -80,7 +80,10 @@ mapContainer.addEventListener('pointerup', (e) => {
         exitFocus();
         restoreViewport();
         hideExitButton();
-      });
+        setFocusExitCallback(null);
+      };
+      setFocusExitCallback(doExit);
+      showExitButton(doExit);
     } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#focus-panel')) {
       interaction.activeStamp = null;
       updateDots(interaction.activeStamp);
@@ -101,9 +104,26 @@ mapContainer.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 
-// --- Debug: 1/2 keys to complete constellations instantly ---
+// --- Debug keys ---
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
+
+  // T: fill all stamps of focused constellation
+  if (e.key === 't' || e.key === 'T') {
+    if (!focus.constellation) return;
+    const c = focus.constellation;
+    c.stamps.forEach(i => {
+      if (!collected.has(stamps[i].id)) collected.set(stamps[i].id, Date.now());
+    });
+    saveCollected();
+    updateDots(interaction.activeStamp);
+    updateCount();
+    const completedConst = checkConstellation();
+    if (completedConst) { playSFX('constellation'); playFocusCinematic(completedConst, app); }
+    return;
+  }
+
+  // 1/2/3: complete constellation instantly (outside focus)
   const idx = parseInt(e.key) - 1;
   if (idx < 0 || idx >= constellations.length) return;
   const c = constellations[idx];
@@ -114,7 +134,7 @@ window.addEventListener('keydown', (e) => {
   updateDots(interaction.activeStamp);
   updateCount();
   const completedConst = checkConstellation();
-  if (completedConst) playConstellationCinematic(completedConst, app);
+  if (completedConst) { playSFX('constellation'); playConstellationCinematic(completedConst, app); }
 });
 
 // --- Init ---

@@ -95,6 +95,10 @@ export function jumpToConstellation(c, clickedBBox, cinematic, instant) {
 
 let savedViewport = null;
 
+export function clearSavedViewport() {
+  savedViewport = null;
+}
+
 export function saveViewport() {
   const vw = window.innerWidth;
   const region = ALIGN[currentAlign];
