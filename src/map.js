@@ -347,6 +347,13 @@ export function restoreConstellations() {
   });
 }
 
+export function resetConstellations() {
+  builtConstellations.clear();
+  constellationGroup.querySelectorAll('g[data-constellation]').forEach(g => g.remove());
+  const dupConst = dupSvg.querySelector('.constellation');
+  if (dupConst) dupConst.querySelectorAll('g[data-constellation]').forEach(g => g.remove());
+}
+
 export function clearHoverGlow(clickedBBox) {
   if (clickedBBox) {
     const ci = parseInt(clickedBBox.dataset.constellation);

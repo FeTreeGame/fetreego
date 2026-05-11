@@ -68,5 +68,6 @@ npm run preview  # preview production build
 
 ## Debug
 
-- Press `1` / `2` / `3` to instantly complete constellation 1 (Arbor) / 2 (Noctis) / 3 (Chroma)
-- Clear localStorage `fetreego-collected` to reset progress
+- `1`: Reset all stamps (clear progress + remove constellation visuals)
+- `2`: Complete all stamps (no cinematic, builds constellations instantly)
+- `3`: Fill focused constellation stamps (focus mode only, triggers cinematic on completion)
