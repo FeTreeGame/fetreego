@@ -35,16 +35,16 @@ const registry = {
   collect: {
     type: 'procedural',
     play: () => {
-      playTone(523, 0.1, 'square', 0.12);
-      setTimeout(() => playTone(659, 0.1, 'square', 0.12), 80);
-      setTimeout(() => playTone(784, 0.15, 'square', 0.10), 160);
+      playTone(523, 0.1, 'square', 0.35);
+      setTimeout(() => playTone(659, 0.1, 'square', 0.35), 80);
+      setTimeout(() => playTone(784, 0.15, 'square', 0.30), 160);
     },
   },
   wrong: {
     type: 'procedural',
     play: () => {
-      playTone(200, 0.15, 'sawtooth', 0.08);
-      setTimeout(() => playTone(180, 0.2, 'sawtooth', 0.06), 100);
+      playTone(200, 0.15, 'sawtooth', 0.25);
+      setTimeout(() => playTone(180, 0.2, 'sawtooth', 0.20), 100);
     },
   },
   constellation: {
@@ -52,7 +52,7 @@ const registry = {
     play: () => {
       const notes = [523, 587, 659, 784, 880, 1047];
       notes.forEach((freq, i) => {
-        setTimeout(() => playTone(freq, 0.3, 'sine', 0.10), i * 150);
+        setTimeout(() => playTone(freq, 0.3, 'sine', 0.30), i * 150);
       });
     },
   },
@@ -60,53 +60,53 @@ const registry = {
   // UI clicks
   click: {
     type: 'procedural',
-    play: () => playTone(880, 0.05, 'square', 0.06),
+    play: () => playTone(880, 0.05, 'square', 0.20),
   },
   toggle: {
     type: 'procedural',
-    play: () => playTone(1100, 0.04, 'square', 0.05),
+    play: () => playTone(1100, 0.04, 'square', 0.18),
   },
 
-  // hover (very subtle)
+  // hover (subtle but audible)
   hover: {
     type: 'procedural',
-    play: () => playTone(1400, 0.025, 'sine', 0.03),
+    play: () => playTone(1400, 0.025, 'sine', 0.10),
   },
 
   // panel open/close
   panelOpen: {
     type: 'procedural',
     play: () => {
-      playTone(660, 0.06, 'sine', 0.07);
-      setTimeout(() => playTone(880, 0.06, 'sine', 0.06), 50);
+      playTone(660, 0.06, 'sine', 0.22);
+      setTimeout(() => playTone(880, 0.06, 'sine', 0.20), 50);
     },
   },
   panelClose: {
     type: 'procedural',
-    play: () => playTone(440, 0.08, 'sine', 0.05),
+    play: () => playTone(440, 0.08, 'sine', 0.18),
   },
 
   // collection overlay
   collectionOpen: {
     type: 'procedural',
     play: () => {
-      playTone(587, 0.08, 'sine', 0.07);
-      setTimeout(() => playTone(784, 0.08, 'sine', 0.06), 60);
-      setTimeout(() => playTone(1047, 0.1, 'sine', 0.05), 120);
+      playTone(587, 0.08, 'sine', 0.22);
+      setTimeout(() => playTone(784, 0.08, 'sine', 0.20), 60);
+      setTimeout(() => playTone(1047, 0.1, 'sine', 0.18), 120);
     },
   },
   collectionClose: {
     type: 'procedural',
     play: () => {
-      playTone(784, 0.06, 'sine', 0.05);
-      setTimeout(() => playTone(523, 0.08, 'sine', 0.04), 60);
+      playTone(784, 0.06, 'sine', 0.18);
+      setTimeout(() => playTone(523, 0.08, 'sine', 0.15), 60);
     },
   },
 
   // zoom
   zoom: {
     type: 'procedural',
-    play: () => playTone(1200, 0.03, 'sine', 0.025),
+    play: () => playTone(1200, 0.03, 'sine', 0.08),
   },
 };
 

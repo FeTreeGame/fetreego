@@ -2,18 +2,20 @@ import { toggles } from './state.js';
 import { startBGM, stopBGM, isBGMPlaying } from './bgm.js';
 import { playSFX } from './sound.js';
 import { toggleDebug, isDebugVisible } from './debug.js';
+import { toggleConstellation, isConstellationVisible } from './map.js';
 
 export function createControls(container) {
   const defs = [
     { id: 'debug-toggle', label: '#', isActive: () => isDebugVisible(), onToggle: toggleDebug },
+    { id: 'constellation-toggle', label: '✦', isActive: () => isConstellationVisible(), onToggle: toggleConstellation, defaultActive: true },
     { id: 'particle-toggle', label: '*', toggle: 'particles' },
     { id: 'lerp-toggle', label: '~', toggle: 'lerp' },
   ];
 
-  defs.forEach(({ id, label, toggle, isActive, onToggle }) => {
+  defs.forEach(({ id, label, toggle, isActive, onToggle, defaultActive }) => {
     const btn = document.createElement('button');
     btn.id = id;
-    btn.className = 'toggle-btn' + (toggle ? (toggles[toggle] ? ' active' : '') : '');
+    btn.className = 'toggle-btn' + (toggle ? (toggles[toggle] ? ' active' : '') : (defaultActive ? ' active' : ''));
     btn.textContent = label;
     container.appendChild(btn);
 

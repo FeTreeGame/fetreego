@@ -95,9 +95,10 @@ body {
 }
 
 #debug-toggle { left: 20px; }
-#particle-toggle { left: 54px; }
-#lerp-toggle { left: 88px; }
-#bgm-toggle { left: 122px; }
+#constellation-toggle { left: 54px; }
+#particle-toggle { left: 88px; }
+#lerp-toggle { left: 122px; }
+#bgm-toggle { left: 156px; }
 
 .grid-line {
   fill: none;

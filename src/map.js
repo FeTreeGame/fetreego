@@ -7,7 +7,7 @@ const svgNS = 'http://www.w3.org/2000/svg';
 function seededRandom(seed) {
   let s = seed;
   return () => {
-    s = (s * 16807 + 0) % 2147483647;
+    s = (s * 16807) % 2147483647;
     return s / 2147483647;
   };
 }
@@ -69,9 +69,9 @@ export let svg;
 export let dotElements;
 export let dupDotElements;
 
+let dupSvg;
 let constellationGroup;
 const builtConstellations = new Set();
-let boundingBoxElements = [];
 
 export function createMap(container) {
   mapContainer = document.createElement('div');
@@ -89,6 +89,7 @@ export function createMap(container) {
   mapContainer.appendChild(mapLayerDup);
 
   svg = mapLayer.querySelector('svg');
+  dupSvg = mapLayerDup.querySelector('svg');
 
   // Glow filter for constellation art
   const defs = document.createElementNS(svgNS, 'defs');
@@ -117,7 +118,7 @@ export function createMap(container) {
 
   // Dup SVG also needs the filter (same ID scoped to its own SVG)
   const dupDefs = defs.cloneNode(true);
-  mapLayerDup.querySelector('svg').appendChild(dupDefs);
+  dupSvg.appendChild(dupDefs);
 
   // Constellation group
   constellationGroup = document.createElementNS(svgNS, 'g');
@@ -129,7 +130,7 @@ export function createMap(container) {
   const dupConst = document.createElementNS(svgNS, 'g');
   dupConst.setAttribute('class', 'constellation');
   dupConst.style.display = 'none';
-  mapLayerDup.querySelector('svg').appendChild(dupConst);
+  dupSvg.appendChild(dupConst);
 
   // Bounding boxes
   const BB_PAD = 80;
@@ -151,9 +152,8 @@ export function createMap(container) {
     svg.appendChild(rect);
 
     const dupRect = rect.cloneNode();
-    mapLayerDup.querySelector('svg').appendChild(dupRect);
+    dupSvg.appendChild(dupRect);
 
-    boundingBoxElements.push(rect);
   });
 
   function createDots(targetSvg) {
@@ -226,7 +226,7 @@ export function buildConstellation(c, animate = true) {
     line.setAttribute('x1', stamps[a].x); line.setAttribute('y1', stamps[a].y);
     line.setAttribute('x2', stamps[b].x); line.setAttribute('y2', stamps[b].y);
     line.setAttribute('stroke', 'rgba(210, 230, 255, 0.9)');
-    line.setAttribute('stroke-width', '2.5');
+    line.setAttribute('stroke-width', '5');
     line.setAttribute('stroke-linecap', 'round');
     g.appendChild(line);
   });
@@ -252,7 +252,6 @@ export function buildConstellation(c, animate = true) {
 
   constellationGroup.appendChild(g);
 
-  const dupSvg = mapLayerDup.querySelector('svg');
   const dupConst = dupSvg.querySelector('.constellation');
   if (dupConst) {
     dupConst.style.display = '';
@@ -310,3 +309,34 @@ export function applyTransform() {
 
 const transformCallbacks = [];
 export function onTransform(cb) { transformCallbacks.push(cb); }
+
+let constellationVisible = true;
+
+export function toggleConstellation() {
+  constellationVisible = !constellationVisible;
+  document.querySelectorAll('.constellation-art').forEach(el => {
+    if (constellationVisible) {
+      requestAnimationFrame(() => {
+        el.style.transition = 'opacity 0.5s';
+        el.style.opacity = '0.4';
+        el.addEventListener('transitionend', () => {
+          el.style.transition = '';
+          el.style.opacity = '';
+          el.style.animation = '';
+        }, { once: true });
+      });
+    } else {
+      const current = getComputedStyle(el).opacity;
+      el.style.animation = 'none';
+      el.style.opacity = current;
+      requestAnimationFrame(() => {
+        el.style.transition = 'opacity 0.5s';
+        el.style.opacity = '0';
+      });
+    }
+  });
+}
+
+export function isConstellationVisible() {
+  return constellationVisible;
+}

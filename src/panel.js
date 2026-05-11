@@ -160,5 +160,5 @@ export function playConstellationCinematic(c, container) {
     bottomBar.remove();
     cinematic.active = false;
     showPanel(container);
-  }, 5100);
+  }, 5350);
 }

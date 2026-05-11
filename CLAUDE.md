@@ -16,8 +16,7 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 | `src/collection.js` | Handbook overlay — constellation list, stamp detail drill-down |
 | `src/stamps.js` | Stamp/constellation data definitions |
 | `src/particles.js` | Mouse particle canvas overlay |
-| `src/stars.js` | Background star field |
-| `src/controls.js` | Toggle buttons (debug, particles, lerp, BGM) |
+| `src/controls.js` | Toggle buttons (debug, constellation art, particles, lerp, BGM) |
 | `src/sound.js` | SFX engine — registry-based, supports procedural + file assets |
 | `src/bgm.js` | BGM engine — procedural ZzFXM-style renderer + reverb + ping-pong delay |
 | `src/debug.js` | Debug overlays — grid, wrap boundary, bbox outlines, center uniqueness; toggled via # button |
@@ -32,8 +31,10 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Constellation complete**: `checkConstellation` detects, `buildConstellation` draws (decoupled for cinematic timing)
 - **Cinematic sequence**: align+letterbox simultaneous → draw after align → letterbox out+re-align simultaneous
 - **Cinematic lock**: `cinematic.active` blocks all input during reveal sequence
-- **Constellation art**: SVG glow filter (feGaussianBlur+feMerge), CSS blur+fadeIn, breathing animation after reveal
+- **Constellation lines**: Dual-layer glow (wide dim + narrow bright core), cool-toned
+- **Constellation art**: SVG glow filter (feGaussianBlur+feMerge), CSS blur+fadeIn, breathing animation after reveal; ✦ button toggles with fade
 - **Constellation bbox**: stroke transparent by default, visible on hover only
+- **Stars**: Seeded SVG circles inside map (300, seed=42), synced with drag/zoom/wrap, twinkle animation
 - **Answer verification**: Client-side SHA-256 hash comparison
 - **Storage**: `localStorage` key `fetreego-collected` — `Map<stampId, unixTimestamp>`
 - **Grid**: Single `<path>` element (not individual lines) for DOM efficiency
