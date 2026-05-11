@@ -2,7 +2,7 @@ import { camera, interaction, collected, saveCollected, cinematic, focus } from 
 import { stamps, constellations } from './stamps.js';
 import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity, enterFocus, exitFocus } from './map.js';
 import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping, saveViewport, restoreViewport } from './camera.js';
-import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel } from './panel.js';
+import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel, showFocusHint } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
 import { createControls, showExitButton, hideExitButton } from './controls.js';
@@ -30,7 +30,11 @@ mapContainer.addEventListener('pointerdown', (e) => {
   if (dot) {
     interaction.activeStamp = parseInt(dot.dataset.index);
     updateDots(interaction.activeStamp);
-    showPanel(app);
+    if (focus.constellation) {
+      showFocusHint(interaction.activeStamp);
+    } else {
+      showPanel(app);
+    }
     return;
   }
   if (e.target.closest('#panel')) return;

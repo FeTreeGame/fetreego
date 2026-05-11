@@ -164,21 +164,44 @@ export function playConstellationCinematic(c, container) {
   }, 5350);
 }
 
+let focusHintEl = null;
+let focusContainer = null;
+let focusConstellation = null;
+
 export function showFocusPanel(container, c) {
   removeFocusPanel();
+  focusContainer = container;
+  focusConstellation = c;
 
   focusPanelEl = document.createElement('div');
   focusPanelEl.id = 'focus-panel';
 
+  const inner = document.createElement('div');
+  inner.className = 'focus-inner';
+
+  focusHintEl = document.createElement('div');
+  focusHintEl.className = 'focus-hint';
+  inner.appendChild(focusHintEl);
+
   const stampList = document.createElement('div');
   stampList.className = 'focus-stamp-list';
 
+  buildFocusStampList(stampList, c);
+
+  inner.appendChild(stampList);
+  focusPanelEl.appendChild(inner);
+  container.appendChild(focusPanelEl);
+}
+
+function buildFocusStampList(stampList, c) {
+  stampList.innerHTML = '';
   c.stamps.forEach((si) => {
     const s = stamps[si];
     const done = collected.has(s.id);
+    const active = interaction.activeStamp === si;
 
     const item = document.createElement('div');
-    item.className = 'focus-stamp' + (done ? ' focus-stamp--done' : '');
+    item.className = 'focus-stamp' + (done ? ' focus-stamp--done' : '') + (active ? ' focus-stamp--active' : '');
 
     if (s.image) {
       const img = document.createElement('img');
@@ -198,33 +221,117 @@ export function showFocusPanel(container, c) {
       mark.className = 'focus-stamp-mark';
       mark.innerHTML = '&#10003;';
       item.appendChild(mark);
-
-      const ts = collected.get(s.id);
-      if (ts) {
-        const dateEl = document.createElement('div');
-        dateEl.className = 'focus-stamp-date';
-        const d = new Date(ts);
-        dateEl.textContent = d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
-        item.appendChild(dateEl);
-      }
     }
 
     item.addEventListener('click', () => {
       interaction.activeStamp = si;
       updateDots(interaction.activeStamp);
-      showPanel(container);
+      showFocusHint(si);
+      refreshFocusStampList();
     });
 
     stampList.appendChild(item);
   });
+}
 
-  focusPanelEl.appendChild(stampList);
-  container.appendChild(focusPanelEl);
+function refreshFocusStampList() {
+  if (!focusPanelEl || !focusConstellation) return;
+  const stampList = focusPanelEl.querySelector('.focus-stamp-list');
+  if (stampList) buildFocusStampList(stampList, focusConstellation);
+}
+
+export function showFocusHint(si) {
+  if (!focusHintEl) return;
+  focusHintEl.innerHTML = '';
+  refreshFocusStampList();
+
+  const s = stamps[si];
+  const done = collected.has(s.id);
+
+  if (s.image) {
+    const img = document.createElement('img');
+    img.className = 'clue-image';
+    img.src = s.image;
+    img.draggable = false;
+    focusHintEl.appendChild(img);
+  }
+
+  const clueEl = document.createElement('div');
+  clueEl.className = 'clue';
+  clueEl.textContent = s.clue;
+  focusHintEl.appendChild(clueEl);
+
+  if (done) {
+    const mark = document.createElement('div');
+    mark.className = 'done-mark';
+    mark.innerHTML = '&#10003;';
+    focusHintEl.appendChild(mark);
+
+    const ts = collected.get(s.id);
+    if (ts) {
+      const dateEl = document.createElement('div');
+      dateEl.className = 'done-date';
+      const d = new Date(ts);
+      dateEl.textContent = d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      focusHintEl.appendChild(dateEl);
+    }
+  } else {
+    const row = document.createElement('div');
+    row.className = 'input-row';
+
+    const input = document.createElement('input');
+    input.id = 'answer';
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+
+    const btn = document.createElement('button');
+    btn.id = 'submit';
+    btn.innerHTML = '&rarr;';
+
+    row.appendChild(input);
+    row.appendChild(btn);
+    focusHintEl.appendChild(row);
+
+    const wrongEl = document.createElement('div');
+    wrongEl.id = 'wrong';
+    wrongEl.className = 'wrong';
+    focusHintEl.appendChild(wrongEl);
+
+    const doSubmit = async () => {
+      const val = input.value.trim();
+      if (!val) return;
+      const hashed = await hashAnswer(val);
+      if (hashed === s.hash) {
+        collected.set(s.id, Date.now());
+        saveCollected();
+        updateDots(interaction.activeStamp);
+        updateCount();
+        playSFX('collect');
+        showFocusHint(si);
+        refreshFocusStampList();
+      } else {
+        playSFX('wrong');
+        wrongEl.textContent = '...';
+        setTimeout(() => { wrongEl.textContent = ''; }, 1500);
+      }
+    };
+
+    btn.addEventListener('click', doSubmit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doSubmit();
+    });
+
+    setTimeout(() => input.focus(), 0);
+  }
 }
 
 export function removeFocusPanel() {
   if (focusPanelEl) {
     focusPanelEl.remove();
     focusPanelEl = null;
+    focusHintEl = null;
+    focusContainer = null;
+    focusConstellation = null;
   }
 }

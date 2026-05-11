@@ -1,5 +1,5 @@
 import { stamps, getConstellationBBox } from './stamps.js';
-import { camera, toggles, MAP_W } from './state.js';
+import { camera, toggles, MAP_W, focus } from './state.js';
 import { applyTransform, normalizePanX } from './map.js';
 import { playSFX } from './sound.js';
 
@@ -12,6 +12,9 @@ window.addEventListener('resize', () => {
   if (camera.scale < min) {
     camera.scale = min;
     applyTransform();
+  }
+  if (focus.constellation) {
+    jumpToConstellation(focus.constellation, null, false, true);
   }
 });
 
@@ -43,7 +46,7 @@ export function getAlign() {
   return currentAlign;
 }
 
-export function jumpToConstellation(c, clickedBBox, cinematic) {
+export function jumpToConstellation(c, clickedBBox, cinematic, instant) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const letterboxH = cinematic ? vh * 0.12 : 0;
@@ -79,7 +82,15 @@ export function jumpToConstellation(c, clickedBBox, cinematic) {
     targetX = ax - targetMapX * targetScale;
   }
 
-  lerpTo(targetX, targetY, targetScale);
+  if (instant) {
+    camera.panX = targetX;
+    camera.panY = targetY;
+    camera.scale = targetScale;
+    applyTransform();
+    normalizePanX();
+  } else {
+    lerpTo(targetX, targetY, targetScale);
+  }
 }
 
 let savedViewport = null;
