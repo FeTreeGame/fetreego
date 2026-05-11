@@ -27,12 +27,12 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 
 - **Horizontal wrap**: 2 map layers (primary + dup), renderX via modulo, panX normalized on drag end
 - **Dup layer**: `pointer-events: none` except `.stamp-dot` and `.constellation-bbox`
-- **Hit detection**: Transparent r=20 hit circles + visual circles (pointer-events: none)
+- **Stamp dots**: 4-pointed star shape (two overlapping diamonds), gold/yellow fill, no stroke; hit area remains transparent r=20 circle
 - **Constellation complete**: `checkConstellation` detects, `buildConstellation` draws (decoupled for cinematic timing)
 - **Cinematic sequence**: align+letterbox simultaneous → draw after align → letterbox out+re-align simultaneous
 - **Cinematic lock**: `cinematic.active` blocks all input during reveal sequence
 - **Constellation lines**: Dual-layer glow (wide dim + narrow bright core), cool-toned
-- **Constellation art**: SVG glow filter (feGaussianBlur+feMerge), CSS blur+fadeIn, breathing animation after reveal; ✦ button toggles with fade
+- **Constellation art**: SVG glow filter (feGaussianBlur+feMerge), CSS blur+fadeIn, breathing animation after reveal; ✦ button toggles with fade; z-order: behind lines (art → lines → dots); opacity centralized via CSS vars `--art-opacity` / `--art-opacity-breathe-max`
 - **Constellation bbox**: stroke transparent by default, visible on hover only
 - **Stars**: Seeded SVG circles inside map (300, seed=42), synced with drag/zoom/wrap, twinkle animation
 - **Answer verification**: Client-side SHA-256 hash comparison

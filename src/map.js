@@ -4,6 +4,11 @@ import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
+function starPath(cx, cy, r) {
+  const a = r, b = r * 0.35;
+  return `M${cx},${cy - a}L${cx + b},${cy}L${cx},${cy + a}L${cx - b},${cy}ZM${cx - a},${cy}L${cx},${cy - b}L${cx + a},${cy}L${cx},${cy + b}Z`;
+}
+
 function seededRandom(seed) {
   let s = seed;
   return () => {
@@ -168,13 +173,12 @@ export function createMap(container) {
       hit.addEventListener('mouseenter', () => playSFX('hover'));
       targetSvg.appendChild(hit);
 
-      const circle = document.createElementNS(svgNS, 'circle');
-      circle.setAttribute('cx', s.x);
-      circle.setAttribute('cy', s.y);
-      circle.setAttribute('class', 'stamp-dot-visual');
-      circle.style.pointerEvents = 'none';
-      targetSvg.appendChild(circle);
-      return circle;
+      const star = document.createElementNS(svgNS, 'path');
+      star.setAttribute('d', starPath(s.x, s.y, 10));
+      star.setAttribute('class', 'stamp-dot-visual');
+      star.style.pointerEvents = 'none';
+      targetSvg.appendChild(star);
+      return { el: star, x: s.x, y: s.y };
     });
   }
 
@@ -183,24 +187,26 @@ export function createMap(container) {
 }
 
 export function updateDots(activeStamp) {
-  dotElements.forEach((circle, i) => {
+  dotElements.forEach((dot, i) => {
     const s = stamps[i];
     const done = collected.has(s.id);
     const active = activeStamp === i;
-    circle.setAttribute('r', done ? 14 : active ? 12 : 10);
-    circle.setAttribute('fill', done ? '#4ade80' : active ? 'rgba(180, 210, 255, 0.9)' : 'rgba(120, 160, 220, 0.6)');
-    circle.setAttribute('stroke', done ? '#86efac' : active ? 'rgba(200, 230, 255, 0.8)' : 'rgba(140, 180, 240, 0.4)');
-    circle.setAttribute('stroke-width', done ? 3 : active ? 3 : 2);
-    circle.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}${active ? ' stamp-dot--active' : ''}`);
+    const r = 17;
+    dot.el.setAttribute('d', starPath(dot.x, dot.y, r));
+    const color = done ? 'rgba(255, 240, 140, 0.95)' : active ? 'rgba(200, 190, 140, 0.9)' : 'rgba(180, 175, 130, 0.5)';
+    dot.el.setAttribute('fill', color);
+    dot.el.setAttribute('stroke', 'none');
+    dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}${active ? ' stamp-dot--active' : ''}`);
   });
-  dupDotElements.forEach((circle, i) => {
+  dupDotElements.forEach((dot, i) => {
     const s = stamps[i];
     const done = collected.has(s.id);
-    circle.setAttribute('r', done ? 14 : 10);
-    circle.setAttribute('fill', done ? '#4ade80' : 'rgba(120, 160, 220, 0.6)');
-    circle.setAttribute('stroke', done ? '#86efac' : 'rgba(140, 180, 240, 0.4)');
-    circle.setAttribute('stroke-width', done ? 3 : 2);
-    circle.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}`);
+    const r = 17;
+    dot.el.setAttribute('d', starPath(dot.x, dot.y, r));
+    const color = done ? 'rgba(255, 240, 140, 0.95)' : 'rgba(180, 175, 130, 0.5)';
+    dot.el.setAttribute('fill', color);
+    dot.el.setAttribute('stroke', 'none');
+    dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}`);
   });
 }
 
@@ -212,24 +218,6 @@ export function buildConstellation(c, animate = true) {
   const g = document.createElementNS(svgNS, 'g');
   g.setAttribute('data-constellation', c.id);
   if (!animate) g.classList.add('constellation--fadein');
-
-  c.lines.forEach(([a, b]) => {
-    const glow = document.createElementNS(svgNS, 'line');
-    glow.setAttribute('x1', stamps[a].x); glow.setAttribute('y1', stamps[a].y);
-    glow.setAttribute('x2', stamps[b].x); glow.setAttribute('y2', stamps[b].y);
-    glow.setAttribute('stroke', 'rgba(150, 200, 255, 0.25)');
-    glow.setAttribute('stroke-width', '12');
-    glow.setAttribute('stroke-linecap', 'round');
-    g.appendChild(glow);
-
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('x1', stamps[a].x); line.setAttribute('y1', stamps[a].y);
-    line.setAttribute('x2', stamps[b].x); line.setAttribute('y2', stamps[b].y);
-    line.setAttribute('stroke', 'rgba(210, 230, 255, 0.9)');
-    line.setAttribute('stroke-width', '5');
-    line.setAttribute('stroke-linecap', 'round');
-    g.appendChild(line);
-  });
 
   if (c.art) {
     const art = document.createElementNS(svgNS, 'path');
@@ -248,6 +236,24 @@ export function buildConstellation(c, animate = true) {
     }
     g.appendChild(art);
   }
+
+  c.lines.forEach(([a, b]) => {
+    const glow = document.createElementNS(svgNS, 'line');
+    glow.setAttribute('x1', stamps[a].x); glow.setAttribute('y1', stamps[a].y);
+    glow.setAttribute('x2', stamps[b].x); glow.setAttribute('y2', stamps[b].y);
+    glow.setAttribute('stroke', 'rgba(150, 200, 255, 0.25)');
+    glow.setAttribute('stroke-width', '12');
+    glow.setAttribute('stroke-linecap', 'round');
+    g.appendChild(glow);
+
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', stamps[a].x); line.setAttribute('y1', stamps[a].y);
+    line.setAttribute('x2', stamps[b].x); line.setAttribute('y2', stamps[b].y);
+    line.setAttribute('stroke', 'rgba(210, 230, 255, 0.9)');
+    line.setAttribute('stroke-width', '5');
+    line.setAttribute('stroke-linecap', 'round');
+    g.appendChild(line);
+  });
 
   constellationGroup.appendChild(g);
 
@@ -313,11 +319,12 @@ let constellationVisible = true;
 
 export function toggleConstellation() {
   constellationVisible = !constellationVisible;
+  const artOpacity = getComputedStyle(document.documentElement).getPropertyValue('--art-opacity').trim();
   document.querySelectorAll('.constellation-art').forEach(el => {
     if (constellationVisible) {
       requestAnimationFrame(() => {
         el.style.transition = 'opacity 0.5s';
-        el.style.opacity = '0.4';
+        el.style.opacity = artOpacity;
         el.addEventListener('transitionend', () => {
           el.style.transition = '';
           el.style.opacity = '';
