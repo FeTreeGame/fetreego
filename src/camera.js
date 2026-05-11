@@ -54,13 +54,15 @@ export function jumpToConstellation(c, clickedBBox) {
     const offset = Math.round((bboxMapX - cx) / MAP_W) * MAP_W;
     targetX = vw / 2 - (cx + offset) * targetScale;
   } else {
-    // Auto: shortest path from viewport center
-    const currentMapX = (vw / 2 - camera.panX) / camera.scale;
-    const normCurrent = ((currentMapX % MAP_W) + MAP_W) % MAP_W;
-    let dx = cx - normCurrent;
-    if (dx > MAP_W / 2) dx -= MAP_W;
-    if (dx < -MAP_W / 2) dx += MAP_W;
-    targetX = vw / 2 - (normCurrent + dx) * targetScale;
+    // Auto: single deterministic target via circular distance.
+    // Tiebreaker: left (primary) wins when equidistant.
+    const viewCenterMapX = (vw / 2 - camera.panX) / camera.scale;
+    let dx = cx - viewCenterMapX;
+    // Normalize to [-MAP_W/2, MAP_W/2) — left-biased tiebreaker
+    while (dx >= MAP_W / 2) dx -= MAP_W;
+    while (dx < -MAP_W / 2) dx += MAP_W;
+    const targetMapX = viewCenterMapX + dx;
+    targetX = vw / 2 - targetMapX * targetScale;
   }
 
   if (!toggles.lerp) {

@@ -1,13 +1,14 @@
 import { camera, interaction, collected, saveCollected, cinematic } from './state.js';
 import { stamps, constellations } from './stamps.js';
 import { createStars } from './stars.js';
-import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations } from './map.js';
+import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform } from './map.js';
 import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation } from './camera.js';
 import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
 import { createControls } from './controls.js';
 import { playSFX } from './sound.js';
+import { initDebug, updateDebug } from './debug.js';
 
 const app = document.getElementById('app');
 
@@ -18,6 +19,8 @@ createControls(app);
 createCounter(app);
 createCollection(app);
 createParticles(app);
+initDebug();
+onTransform(updateDebug);
 
 // --- Events ---
 let pointerDownTarget = null;

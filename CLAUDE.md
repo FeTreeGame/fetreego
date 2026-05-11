@@ -20,6 +20,7 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 | `src/controls.js` | Toggle buttons (grid, particles, lerp, BGM) |
 | `src/sound.js` | SFX engine — registry-based, supports procedural + file assets |
 | `src/bgm.js` | BGM engine — procedural ZzFXM-style renderer + reverb + ping-pong delay |
+| `src/debug.js` | Debug overlays — wrap boundary, bbox outlines, center uniqueness toggle |
 | `src/style.css` | All styles |
 | `tools/hash.html` | SHA-256 hash generator for stamp answers |
 
@@ -36,7 +37,8 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Particles**: Swap-and-pop compaction, early return when empty
 - **Click vs drag**: pointerdown records target, pointerup checks Manhattan distance ≤10px
 - **Zoom**: Viewport-center based (not focal-point), minScale = viewportWidth / MAP_W (dup never fully visible)
-- **Jump**: Shortest-path wrap — computes map-space dx from viewport center to target, wraps via ±MAP_W/2 threshold
+- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection
+- **Transform callbacks**: `onTransform(cb)` registers per-frame hooks (used by debug)
 - **SFX**: Registry pattern — `playSFX(key)` single interface, `registerSFX(key, entry)` for runtime swap (procedural → file asset)
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination
 - **BGM channels**: `activeChannels` array controls which layers render (pad/arp/bass/chime)
