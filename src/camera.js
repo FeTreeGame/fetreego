@@ -1,4 +1,4 @@
-import { stamps } from './stamps.js';
+import { stamps, getConstellationBBox } from './stamps.js';
 import { camera, toggles, MAP_W } from './state.js';
 import { applyTransform, normalizePanX } from './map.js';
 import { playSFX } from './sound.js';
@@ -28,23 +28,15 @@ function ease(t) {
 export function jumpToConstellation(c, clickedBBox, cinematic) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const xs = c.stamps.map(i => stamps[i].x);
-  const ys = c.stamps.map(i => stamps[i].y);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-  const bw = (maxX - minX) || 1;
-  const bh = (maxY - minY) || 1;
-  const padding = 100;
+  const bb = getConstellationBBox(c);
 
   const targetScale = Math.max(getMinScale(), Math.min(
-    (vw - padding * 2) / bw,
-    (vh - padding * 2) / bh,
+    vw / bb.w,
+    vh / bb.h,
     3
   ));
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
+  const cx = bb.cx;
+  const cy = bb.cy;
   const targetY = vh / 2 - cy * targetScale;
 
   let targetX;

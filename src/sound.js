@@ -29,24 +29,24 @@ const registry = {
   collect: {
     type: 'procedural',
     play: () => {
-      playTone(523, 0.1, 'square', 0.35);
-      setTimeout(() => playTone(659, 0.1, 'square', 0.35), 80);
-      setTimeout(() => playTone(784, 0.15, 'square', 0.30), 160);
+      playTone(1047, 0.15, 'sine', 0.25);
+      setTimeout(() => playTone(1319, 0.15, 'sine', 0.22), 80);
+      setTimeout(() => playTone(1568, 0.2, 'sine', 0.20), 160);
     },
   },
   wrong: {
     type: 'procedural',
     play: () => {
-      playTone(200, 0.15, 'sawtooth', 0.25);
-      setTimeout(() => playTone(180, 0.2, 'sawtooth', 0.20), 100);
+      playTone(400, 0.15, 'sine', 0.20);
+      setTimeout(() => playTone(350, 0.2, 'sine', 0.15), 100);
     },
   },
   constellation: {
     type: 'procedural',
     play: () => {
-      const notes = [523, 587, 659, 784, 880, 1047];
+      const notes = [1047, 1175, 1319, 1568, 1760, 2093];
       notes.forEach((freq, i) => {
-        setTimeout(() => playTone(freq, 0.3, 'sine', 0.30), i * 150);
+        setTimeout(() => playTone(freq, 0.4, 'sine', 0.25), i * 150);
       });
     },
   },
@@ -54,46 +54,161 @@ const registry = {
   // UI clicks
   click: {
     type: 'procedural',
-    play: () => playTone(880, 0.05, 'square', 0.20),
+    play: () => playTone(1760, 0.06, 'sine', 0.18),
   },
   toggle: {
     type: 'procedural',
-    play: () => playTone(1100, 0.04, 'square', 0.18),
+    play: () => playTone(2093, 0.05, 'sine', 0.15),
   },
 
   // hover (subtle but audible)
   hover: {
     type: 'procedural',
-    play: () => playTone(1400, 0.025, 'sine', 0.10),
+    play: () => playTone(2637, 0.03, 'sine', 0.08),
+  },
+
+  // constellation bbox hover — bell chime with reverb, cycling pitch
+  bboxHover: (() => {
+    const scale = [2093, 2349, 2637, 2794, 3136, 3520, 3951, 4186];
+    let idx = 0;
+    return {
+    type: 'procedural',
+    play: () => {
+      const freq = scale[idx];
+      idx = (idx + 1) % scale.length;
+      const c = getCtx();
+      const t = c.currentTime;
+
+      const osc = c.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+
+      const convolver = c.createConvolver();
+      const rate = c.sampleRate;
+      const len = rate * 1.5;
+      const buf = c.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        }
+      }
+      convolver.buffer = buf;
+
+      const wet = c.createGain();
+      wet.gain.value = 0.4;
+      const dry = c.createGain();
+      dry.gain.value = 0.6;
+
+      const mix = c.createGain();
+      mix.gain.value = 1;
+
+      osc.connect(gain);
+      gain.connect(dry);
+      gain.connect(convolver);
+      convolver.connect(wet);
+      dry.connect(mix);
+      wet.connect(mix);
+      mix.connect(c.destination);
+
+      osc.start(t);
+      osc.stop(t + 1.5);
+    },
+  };
+  })(),
+
+  // constellation bbox click — descending chime with reverb
+  bboxClick: {
+    type: 'procedural',
+    play: () => {
+      const c = getCtx();
+      const t = c.currentTime;
+
+      const osc = c.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = 2093;
+
+      const osc2 = c.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.value = 3136;
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.20, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+
+      const gain2 = c.createGain();
+      gain2.gain.setValueAtTime(0.10, t);
+      gain2.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
+
+      const convolver = c.createConvolver();
+      const rate = c.sampleRate;
+      const len = rate * 1.2;
+      const buf = c.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        }
+      }
+      convolver.buffer = buf;
+
+      const wet = c.createGain();
+      wet.gain.value = 0.45;
+      const dry = c.createGain();
+      dry.gain.value = 0.55;
+
+      const mix = c.createGain();
+      mix.gain.value = 1;
+
+      osc.connect(gain);
+      osc2.connect(gain2);
+      gain.connect(dry);
+      gain2.connect(dry);
+      gain.connect(convolver);
+      gain2.connect(convolver);
+      convolver.connect(wet);
+      dry.connect(mix);
+      wet.connect(mix);
+      mix.connect(c.destination);
+
+      osc.start(t);
+      osc.stop(t + 1.2);
+      osc2.start(t);
+      osc2.stop(t + 1.0);
+    },
   },
 
   // panel open/close
   panelOpen: {
     type: 'procedural',
     play: () => {
-      playTone(660, 0.06, 'sine', 0.22);
-      setTimeout(() => playTone(880, 0.06, 'sine', 0.20), 50);
+      playTone(1319, 0.08, 'sine', 0.18);
+      setTimeout(() => playTone(1760, 0.08, 'sine', 0.15), 50);
     },
   },
   panelClose: {
     type: 'procedural',
-    play: () => playTone(440, 0.08, 'sine', 0.18),
+    play: () => playTone(880, 0.1, 'sine', 0.15),
   },
 
   // collection overlay
   collectionOpen: {
     type: 'procedural',
     play: () => {
-      playTone(587, 0.08, 'sine', 0.22);
-      setTimeout(() => playTone(784, 0.08, 'sine', 0.20), 60);
-      setTimeout(() => playTone(1047, 0.1, 'sine', 0.18), 120);
+      playTone(1175, 0.1, 'sine', 0.18);
+      setTimeout(() => playTone(1568, 0.1, 'sine', 0.15), 60);
+      setTimeout(() => playTone(2093, 0.12, 'sine', 0.12), 120);
     },
   },
   collectionClose: {
     type: 'procedural',
     play: () => {
-      playTone(784, 0.06, 'sine', 0.18);
-      setTimeout(() => playTone(523, 0.08, 'sine', 0.15), 60);
+      playTone(1568, 0.08, 'sine', 0.15);
+      setTimeout(() => playTone(1047, 0.1, 'sine', 0.12), 60);
     },
   },
 

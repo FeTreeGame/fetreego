@@ -1,4 +1,4 @@
-import { stamps, constellations } from './stamps.js';
+import { stamps, constellations, getConstellationBBox } from './stamps.js';
 import { MAP_W, MAP_H, camera } from './state.js';
 import { mapLayer, mapLayerDup, svg } from './map.js';
 
@@ -12,7 +12,6 @@ let initialized = false;
 
 export function initDebug() {
   const dupSvg = mapLayerDup.querySelector('svg');
-  const BB_PAD = 80;
 
   // Wrap boundary
   const boundary = document.createElementNS(svgNS, 'line');
@@ -34,14 +33,13 @@ export function initDebug() {
 
   // Per-constellation debug overlays
   constellations.forEach((c, ci) => {
-    const xs = c.stamps.map(i => stamps[i].x);
-    const ys = c.stamps.map(i => stamps[i].y);
-    const x = Math.min(...xs) - BB_PAD;
-    const y = Math.min(...ys) - BB_PAD;
-    const w = Math.max(...xs) - Math.min(...xs) + BB_PAD * 2;
-    const h = Math.max(...ys) - Math.min(...ys) + BB_PAD * 2;
-    const centerX = x + w / 2;
-    const centerY = y + h / 2;
+    const bb = getConstellationBBox(c);
+    const x = bb.x;
+    const y = bb.y;
+    const w = bb.w;
+    const h = bb.h;
+    const centerX = bb.cx;
+    const centerY = bb.cy;
     const color = COLORS[ci % COLORS.length];
 
     const debugRect = document.createElementNS(svgNS, 'rect');

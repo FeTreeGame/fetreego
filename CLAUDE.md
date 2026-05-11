@@ -14,7 +14,7 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 | `src/camera.js` | Viewport control — drag inertia, lerp jump, zoom |
 | `src/panel.js` | Stamp panel — clue, answer input, cinematic reveal |
 | `src/collection.js` | Handbook overlay — constellation list, stamp detail drill-down |
-| `src/stamps.js` | Stamp/constellation data definitions |
+| `src/stamps.js` | Stamp/constellation data definitions + `getConstellationBBox()` utility |
 | `src/particles.js` | Mouse particle canvas overlay |
 | `src/controls.js` | Toggle buttons (debug, constellation art, particles, lerp, BGM) |
 | `src/sound.js` | SFX engine — registry-based, supports procedural + file assets |
@@ -33,7 +33,7 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Cinematic lock**: `cinematic.active` blocks all input during reveal sequence
 - **Constellation lines**: Dual-layer glow (wide dim + narrow bright core), cool-toned
 - **Constellation art**: SVG glow filter (feGaussianBlur+feMerge), CSS blur+fadeIn, breathing animation after reveal; ✦ button toggles with fade; z-order: behind lines (art → lines → dots); opacity centralized via CSS vars `--art-opacity` / `--art-opacity-breathe-max`
-- **Constellation bbox**: stroke transparent by default, visible on hover only
+- **Constellation bbox**: 4:3 fixed ratio via `getConstellationBBox()` (stamps.js), shared by camera jump + SVG rect + debug; hover shows solid stroke + stamp/line glow + reverb chime; proximity detection (150px) shows faint stroke before hover; click locks hover glow until mouse re-enters; TODO: proximity broadphase should use circle instead of rect AABB; TODO: debounce bbox hover SFX after stamp hover; TODO: consider line-based hover detection instead of bbox (needs accuracy discussion)
 - **Stars**: Seeded SVG circles inside map (300, seed=42), synced with drag/zoom/wrap, twinkle animation
 - **Answer verification**: Client-side SHA-256 hash comparison
 - **Storage**: `localStorage` key `fetreego-collected` — `Map<stampId, unixTimestamp>`
@@ -42,9 +42,9 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Click vs drag**: pointerdown records target, pointerup checks Manhattan distance ≤10px
 - **Zoom**: Viewport-center based (not focal-point), minScale = viewportWidth / MAP_W, wheel max scale = 2
 - **Debug toggle**: `#` button controls grid + bbox outlines + center points + wrap boundary as a single group
-- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection; TODO: viewport alignment produces inconsistent margins across constellations — calculation looks correct but rendered result differs; needs fresh approach (panY clamping in applyTransform may interfere)
+- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection
 - **Transform callbacks**: `onTransform(cb)` registers per-frame hooks (used by debug)
-- **SFX**: Registry pattern — `playSFX(key)` single interface, `registerSFX(key, entry)` for runtime swap (procedural → file asset)
+- **SFX**: Registry pattern — `playSFX(key)` single interface, all sine-based; bbox hover uses cycling C7–C8 scale with convolver reverb; bbox click uses C7+G7 chord with reverb
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination
 - **BGM channels**: `activeChannels` array controls which layers render (pad/arp/bass/chime)
 

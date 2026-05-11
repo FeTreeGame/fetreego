@@ -1,6 +1,6 @@
 import { camera, interaction, collected, saveCollected, cinematic } from './state.js';
 import { stamps, constellations } from './stamps.js';
-import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform } from './map.js';
+import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity } from './map.js';
 import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping } from './camera.js';
 import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic } from './panel.js';
 import { createCollection } from './collection.js';
@@ -45,6 +45,7 @@ mapContainer.addEventListener('pointerdown', (e) => {
 });
 
 mapContainer.addEventListener('pointermove', (e) => {
+  updateBBoxProximity(e.clientX, e.clientY);
   if (cinematic.active || isLerping() || !interaction.isDragging) return;
   onDragMove(e);
 });
@@ -58,7 +59,8 @@ mapContainer.addEventListener('pointerup', (e) => {
   if (wasClick && pointerDownTarget) {
     const bbox = pointerDownTarget.closest('.constellation-bbox');
     if (bbox) {
-      playSFX('click');
+      playSFX('bboxClick');
+      clearHoverGlow(bbox);
       const ci = parseInt(bbox.dataset.constellation);
       jumpToConstellation(constellations[ci], bbox);
     } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#panel')) {

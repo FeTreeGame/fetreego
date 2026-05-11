@@ -1,4 +1,4 @@
-import { stamps, constellations } from './stamps.js';
+import { stamps, constellations, getConstellationBBox } from './stamps.js';
 import { MAP_W, MAP_H, GRID_SPACING, collected, camera } from './state.js';
 import { playSFX } from './sound.js';
 
@@ -75,6 +75,7 @@ export let dotElements;
 export let dupDotElements;
 
 let dupSvg;
+let bboxRects = [];
 let constellationGroup;
 const builtConstellations = new Set();
 
@@ -137,15 +138,13 @@ export function createMap(container) {
   dupConst.style.display = 'none';
   dupSvg.appendChild(dupConst);
 
-  // Bounding boxes
-  const BB_PAD = 80;
+  // Bounding boxes (4:3 ratio, shared with camera jump)
   constellations.forEach((c, ci) => {
-    const xs = c.stamps.map(i => stamps[i].x);
-    const ys = c.stamps.map(i => stamps[i].y);
-    const x = Math.min(...xs) - BB_PAD;
-    const y = Math.min(...ys) - BB_PAD;
-    const w = Math.max(...xs) - Math.min(...xs) + BB_PAD * 2;
-    const h = Math.max(...ys) - Math.min(...ys) + BB_PAD * 2;
+    const bb = getConstellationBBox(c);
+    const x = bb.x;
+    const y = bb.y;
+    const w = bb.w;
+    const h = bb.h;
 
     const rect = document.createElementNS(svgNS, 'rect');
     rect.setAttribute('x', x);
@@ -159,6 +158,34 @@ export function createMap(container) {
     const dupRect = rect.cloneNode();
     dupSvg.appendChild(dupRect);
 
+    bboxRects.push({ rect, dupRect, x: bb.x, y: bb.y, w: bb.w, h: bb.h });
+
+    function onBBoxEnter() {
+      if (rect._hoverLocked || dupRect._hoverLocked) return;
+      playSFX('bboxHover');
+      c.stamps.forEach(si => {
+        dotElements[si]?.el.classList.add('stamp-dot--hover-glow');
+        dupDotElements[si]?.el.classList.add('stamp-dot--hover-glow');
+      });
+      document.querySelectorAll(`g[data-constellation="${c.id}"]`).forEach(g => {
+        g.classList.add('constellation--hover-glow');
+      });
+    }
+    function onBBoxLeave() {
+      rect._hoverLocked = false;
+      dupRect._hoverLocked = false;
+      c.stamps.forEach(si => {
+        dotElements[si]?.el.classList.remove('stamp-dot--hover-glow');
+        dupDotElements[si]?.el.classList.remove('stamp-dot--hover-glow');
+      });
+      document.querySelectorAll(`g[data-constellation="${c.id}"]`).forEach(g => {
+        g.classList.remove('constellation--hover-glow');
+      });
+    }
+    rect.addEventListener('mouseenter', onBBoxEnter);
+    rect.addEventListener('mouseleave', onBBoxLeave);
+    dupRect.addEventListener('mouseenter', onBBoxEnter);
+    dupRect.addEventListener('mouseleave', onBBoxLeave);
   });
 
   function createDots(targetSvg) {
@@ -289,6 +316,41 @@ export function restoreConstellations() {
   constellations.forEach(c => {
     const allDone = c.stamps.every(i => collected.has(stamps[i].id));
     if (allDone) buildConstellation(c, false);
+  });
+}
+
+export function clearHoverGlow(clickedBBox) {
+  document.querySelectorAll('.stamp-dot--hover-glow').forEach(el => el.classList.remove('stamp-dot--hover-glow'));
+  document.querySelectorAll('.constellation--hover-glow').forEach(g => g.classList.remove('constellation--hover-glow'));
+  if (clickedBBox) {
+    const ci = clickedBBox.dataset.constellation;
+    document.querySelectorAll(`.constellation-bbox[data-constellation="${ci}"]`).forEach(el => el._hoverLocked = true);
+  }
+}
+
+const PROXIMITY = 150;
+
+export function updateBBoxProximity(screenX, screenY) {
+  const scaledW = MAP_W * camera.scale;
+  const renderX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;
+
+  bboxRects.forEach(({ rect, dupRect, x, y, w, h }) => {
+    const sx = renderX + x * camera.scale;
+    const sy = camera.panY + y * camera.scale;
+    const sw = w * camera.scale;
+    const sh = h * camera.scale;
+
+    const dx = Math.max(sx - screenX, 0, screenX - (sx + sw));
+    const dy = Math.max(sy - screenY, 0, screenY - (sy + sh));
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    const near = dist < PROXIMITY;
+    rect.classList.toggle('constellation-bbox--near', near);
+
+    const sx2 = sx + scaledW;
+    const dx2 = Math.max(sx2 - screenX, 0, screenX - (sx2 + sw));
+    const dist2 = Math.sqrt(dx2 * dx2 + dy * dy);
+    dupRect.classList.toggle('constellation-bbox--near', dist2 < PROXIMITY);
   });
 }
 

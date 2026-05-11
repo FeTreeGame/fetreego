@@ -117,14 +117,16 @@ body {
   fill: transparent;
   stroke: transparent;
   stroke-width: 1;
-  stroke-dasharray: 6 4;
   cursor: var(--cursor-interact);
-  transition: stroke 0.3s, fill 0.3s;
+  transition: stroke 0.3s;
+}
+
+.constellation-bbox--near {
+  stroke: rgba(140, 200, 255, 0.15);
 }
 
 .constellation-bbox:hover {
-  stroke: rgba(100, 160, 255, 0.4);
-  fill: rgba(100, 160, 255, 0.02);
+  stroke: rgba(140, 200, 255, 0.3);
 }
 
 .stamp-dot {
@@ -149,6 +151,16 @@ body {
 
 .stamp-dot--active {
   filter: drop-shadow(0 0 10px rgba(160, 200, 255, 0.7));
+}
+
+.stamp-dot--hover-glow {
+  filter: drop-shadow(0 0 12px rgba(255, 240, 140, 0.8)) drop-shadow(0 0 4px rgba(255, 220, 80, 0.6));
+  transition: filter 0.3s;
+}
+
+.constellation--hover-glow line {
+  filter: drop-shadow(0 0 8px rgba(200, 230, 255, 0.6));
+  transition: filter 0.3s;
 }
 
 .constellation line {

@@ -117,3 +117,19 @@ export const constellations = [
   },
 ];
 
+export function getConstellationBBox(c, padding = 100) {
+  const xs = c.stamps.map(i => stamps[i].x);
+  const ys = c.stamps.map(i => stamps[i].y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  let bw = (Math.max(...xs) - Math.min(...xs)) + padding * 2;
+  let bh = (Math.max(...ys) - Math.min(...ys)) + padding * 2;
+  const ratio = 4 / 3;
+  if (bw / bh > ratio) {
+    bh = bw / ratio;
+  } else {
+    bw = bh * ratio;
+  }
+  return { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx, cy };
+}
+
