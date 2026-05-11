@@ -129,6 +129,7 @@ body {
 #grid-toggle { left: 20px; }
 #particle-toggle { left: 54px; }
 #lerp-toggle { left: 88px; }
+#bgm-toggle { left: 122px; }
 
 .grid-line {
   fill: none;

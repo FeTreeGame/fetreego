@@ -1,4 +1,5 @@
 import { toggles } from './state.js';
+import { startBGM, stopBGM, isBGMPlaying } from './bgm.js';
 
 export function createControls(container) {
   const defs = [
@@ -21,5 +22,22 @@ export function createControls(container) {
       btn.classList.toggle('active', toggles[toggle]);
       if (onToggle) onToggle(toggles[toggle]);
     });
+  });
+
+  // BGM toggle
+  const bgmBtn = document.createElement('button');
+  bgmBtn.id = 'bgm-toggle';
+  bgmBtn.className = 'toggle-btn';
+  bgmBtn.textContent = '♫';
+  container.appendChild(bgmBtn);
+
+  bgmBtn.addEventListener('click', () => {
+    if (isBGMPlaying()) {
+      stopBGM();
+      bgmBtn.classList.remove('active');
+    } else {
+      startBGM(0.4);
+      bgmBtn.classList.add('active');
+    }
   });
 }
