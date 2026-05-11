@@ -59,7 +59,7 @@ mapContainer.addEventListener('pointerup', (e) => {
     if (bbox) {
       playSFX('click');
       const ci = parseInt(bbox.dataset.constellation);
-      jumpToConstellation(constellations[ci]);
+      jumpToConstellation(constellations[ci], bbox);
     } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#panel')) {
       interaction.activeStamp = null;
       updateDots(interaction.activeStamp);

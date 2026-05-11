@@ -21,7 +21,7 @@ function ease(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-export function jumpToConstellation(c) {
+export function jumpToConstellation(c, clickedBBox) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const padding = 100;
@@ -44,17 +44,24 @@ export function jumpToConstellation(c) {
   const cy = (minY + maxY) / 2;
   const targetY = vh / 2 - cy * targetScale;
 
-  // Determine which wrap copy the viewport is currently closest to.
-  // Work in map-coordinate space (divide out scale) to avoid cross-scale confusion.
-  const currentMapX = (vw / 2 - camera.panX) / camera.scale; // map x at screen center now
-  // Normalize currentMapX into [0, MAP_W)
-  const normCurrent = ((currentMapX % MAP_W) + MAP_W) % MAP_W;
-  // Signed shortest distance in map space from normCurrent to cx
-  let dx = cx - normCurrent;
-  if (dx > MAP_W / 2) dx -= MAP_W;
-  if (dx < -MAP_W / 2) dx += MAP_W;
-  // Target: place (normCurrent + dx) at screen center with targetScale
-  const targetX = vw / 2 - (normCurrent + dx) * targetScale;
+  let targetX;
+  if (clickedBBox) {
+    // Use the actual screen position of the clicked bbox to determine which copy
+    const rect = clickedBBox.getBoundingClientRect();
+    const bboxMapX = (rect.left + rect.width / 2 - camera.panX) / camera.scale;
+    // bboxMapX tells us which wrap copy was clicked (may be > MAP_W for dup)
+    // Round to nearest copy of cx
+    const offset = Math.round((bboxMapX - cx) / MAP_W) * MAP_W;
+    targetX = vw / 2 - (cx + offset) * targetScale;
+  } else {
+    // Auto: shortest path from viewport center
+    const currentMapX = (vw / 2 - camera.panX) / camera.scale;
+    const normCurrent = ((currentMapX % MAP_W) + MAP_W) % MAP_W;
+    let dx = cx - normCurrent;
+    if (dx > MAP_W / 2) dx -= MAP_W;
+    if (dx < -MAP_W / 2) dx += MAP_W;
+    targetX = vw / 2 - (normCurrent + dx) * targetScale;
+  }
 
   if (!toggles.lerp) {
     camera.panX = targetX;
