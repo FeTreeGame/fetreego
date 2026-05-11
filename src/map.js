@@ -231,6 +231,7 @@ export function buildConstellation(c, animate = true) {
       art.classList.add('constellation-art--breathing');
     } else {
       art.addEventListener('animationend', () => {
+        art.style.opacity = getComputedStyle(document.documentElement).getPropertyValue('--art-opacity').trim();
         art.classList.add('constellation-art--breathing');
       }, { once: true });
     }

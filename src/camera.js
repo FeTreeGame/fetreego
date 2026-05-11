@@ -28,8 +28,6 @@ function ease(t) {
 export function jumpToConstellation(c, clickedBBox, cinematic) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const padding = 100;
-
   const xs = c.stamps.map(i => stamps[i].x);
   const ys = c.stamps.map(i => stamps[i].y);
   const minX = Math.min(...xs);
@@ -38,11 +36,11 @@ export function jumpToConstellation(c, clickedBBox, cinematic) {
   const maxY = Math.max(...ys);
   const bw = (maxX - minX) || 1;
   const bh = (maxY - minY) || 1;
+  const padding = 100;
 
-  const visibleH = cinematic ? vh * 0.76 : vh;
   const targetScale = Math.max(getMinScale(), Math.min(
     (vw - padding * 2) / bw,
-    (visibleH - padding * 2) / bh,
+    (vh - padding * 2) / bh,
     3
   ));
   const cx = (minX + maxX) / 2;
@@ -164,7 +162,7 @@ export function onWheel(e) {
   const cy = vh / 2;
 
   const prevScale = camera.scale;
-  camera.scale = Math.max(getMinScale(), Math.min(3, camera.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
+  camera.scale = Math.max(getMinScale(), Math.min(2, camera.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
 
   camera.panX = cx - (cx - camera.panX) * (camera.scale / prevScale);
   camera.panY = cy - (cy - camera.panY) * (camera.scale / prevScale);

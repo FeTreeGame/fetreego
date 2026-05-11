@@ -40,9 +40,9 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Grid**: Single `<path>` element (not individual lines) for DOM efficiency
 - **Particles**: Swap-and-pop compaction, early return when empty
 - **Click vs drag**: pointerdown records target, pointerup checks Manhattan distance ≤10px
-- **Zoom**: Viewport-center based (not focal-point), minScale = viewportWidth / MAP_W
+- **Zoom**: Viewport-center based (not focal-point), minScale = viewportWidth / MAP_W, wheel max scale = 2
 - **Debug toggle**: `#` button controls grid + bbox outlines + center points + wrap boundary as a single group
-- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection
+- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection; TODO: viewport alignment produces inconsistent margins across constellations — calculation looks correct but rendered result differs; needs fresh approach (panY clamping in applyTransform may interfere)
 - **Transform callbacks**: `onTransform(cb)` registers per-frame hooks (used by debug)
 - **SFX**: Registry pattern — `playSFX(key)` single interface, `registerSFX(key, entry)` for runtime swap (procedural → file asset)
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination
