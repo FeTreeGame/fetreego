@@ -6,10 +6,11 @@ const svgNS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#ff6b6b', '#4ecdc4', '#ffe66d'];
 
 let centers = [];
-let enabled = false;
+let elements = [];
+let visible = false;
+let initialized = false;
 
 export function initDebug() {
-  enabled = true;
   const dupSvg = mapLayerDup.querySelector('svg');
   const BB_PAD = 80;
 
@@ -23,11 +24,13 @@ export function initDebug() {
   boundary.setAttribute('stroke-width', '2');
   boundary.setAttribute('stroke-dasharray', '12 8');
   svg.appendChild(boundary);
+  elements.push(boundary);
 
   const boundaryDup = boundary.cloneNode();
   boundaryDup.setAttribute('x1', 0);
   boundaryDup.setAttribute('x2', 0);
   dupSvg.appendChild(boundaryDup);
+  elements.push(boundaryDup);
 
   // Per-constellation debug overlays
   constellations.forEach((c, ci) => {
@@ -41,7 +44,6 @@ export function initDebug() {
     const centerY = y + h / 2;
     const color = COLORS[ci % COLORS.length];
 
-    // Bbox outline (primary)
     const debugRect = document.createElementNS(svgNS, 'rect');
     debugRect.setAttribute('x', x);
     debugRect.setAttribute('y', y);
@@ -54,12 +56,12 @@ export function initDebug() {
     debugRect.setAttribute('opacity', '0.7');
     debugRect.style.pointerEvents = 'none';
     svg.appendChild(debugRect);
+    elements.push(debugRect);
 
-    // Bbox outline (dup)
     const debugDup = debugRect.cloneNode();
     dupSvg.appendChild(debugDup);
+    elements.push(debugDup);
 
-    // Center point (primary)
     const center = document.createElementNS(svgNS, 'circle');
     center.setAttribute('cx', centerX);
     center.setAttribute('cy', centerY);
@@ -69,16 +71,36 @@ export function initDebug() {
     center.style.pointerEvents = 'none';
     svg.appendChild(center);
 
-    // Center point (dup)
     const centerDup = center.cloneNode();
     dupSvg.appendChild(centerDup);
 
     centers.push({ primary: center, dup: centerDup, mapX: centerX });
+    elements.push(center, centerDup);
   });
+
+  initialized = true;
+  setDebugVisible(false);
+}
+
+export function toggleDebug() {
+  if (!initialized) return;
+  setDebugVisible(!visible);
+}
+
+export function isDebugVisible() {
+  return visible;
+}
+
+function setDebugVisible(v) {
+  visible = v;
+  // Debug elements
+  for (const el of elements) el.style.display = v ? '' : 'none';
+  // Grid
+  document.querySelectorAll('.grid-group').forEach(g => g.classList.toggle('grid-hidden', !v));
 }
 
 export function updateDebug() {
-  if (!enabled) return;
+  if (!visible) return;
   const scaledW = MAP_W * camera.scale;
   const vw = window.innerWidth;
   const renderX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;

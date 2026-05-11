@@ -15,12 +15,12 @@ const app = document.getElementById('app');
 // --- Build UI ---
 createStars(app);
 createMap(app);
+initDebug();
+onTransform(updateDebug);
 createControls(app);
 createCounter(app);
 createCollection(app);
 createParticles(app);
-initDebug();
-onTransform(updateDebug);
 
 // --- Events ---
 let pointerDownTarget = null;

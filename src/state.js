@@ -33,7 +33,6 @@ export const interaction = {
 
 // Feature toggles
 export const toggles = {
-  grid: true,
   particles: true,
   lerp: true,
 };

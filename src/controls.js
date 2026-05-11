@@ -1,28 +1,31 @@
 import { toggles } from './state.js';
 import { startBGM, stopBGM, isBGMPlaying } from './bgm.js';
 import { playSFX } from './sound.js';
+import { toggleDebug, isDebugVisible } from './debug.js';
 
 export function createControls(container) {
   const defs = [
-    { id: 'grid-toggle', label: '#', toggle: 'grid', onToggle: (v) => {
-      document.querySelectorAll('.grid-group').forEach(g => g.classList.toggle('grid-hidden', !v));
-    }},
+    { id: 'debug-toggle', label: '#', isActive: () => isDebugVisible(), onToggle: toggleDebug },
     { id: 'particle-toggle', label: '*', toggle: 'particles' },
     { id: 'lerp-toggle', label: '~', toggle: 'lerp' },
   ];
 
-  defs.forEach(({ id, label, toggle, onToggle }) => {
+  defs.forEach(({ id, label, toggle, isActive, onToggle }) => {
     const btn = document.createElement('button');
     btn.id = id;
-    btn.className = 'toggle-btn active';
+    btn.className = 'toggle-btn' + (toggle ? (toggles[toggle] ? ' active' : '') : '');
     btn.textContent = label;
     container.appendChild(btn);
 
     btn.addEventListener('click', () => {
       playSFX('toggle');
-      toggles[toggle] = !toggles[toggle];
-      btn.classList.toggle('active', toggles[toggle]);
-      if (onToggle) onToggle(toggles[toggle]);
+      if (toggle) {
+        toggles[toggle] = !toggles[toggle];
+        btn.classList.toggle('active', toggles[toggle]);
+      } else if (onToggle) {
+        onToggle();
+        btn.classList.toggle('active', isActive());
+      }
     });
   });
 
