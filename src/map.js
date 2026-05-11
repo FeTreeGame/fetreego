@@ -4,12 +4,47 @@ import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
+function seededRandom(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
 function createMapSVG() {
   const s = document.createElementNS(svgNS, 'svg');
   s.setAttribute('width', MAP_W);
   s.setAttribute('height', MAP_H);
   s.setAttribute('viewBox', `0 0 ${MAP_W} ${MAP_H}`);
 
+  // Stars
+  const starGroup = document.createElementNS(svgNS, 'g');
+  starGroup.style.pointerEvents = 'none';
+  const rand = seededRandom(42);
+  for (let i = 0; i < 300; i++) {
+    const cx = rand() * MAP_W;
+    const cy = rand() * MAP_H;
+    const size = rand();
+    const r = size < 0.6 ? 0.5 : size < 0.85 ? 0.8 : 1.2;
+    const baseOpacity = size < 0.6 ? 0.3 : size < 0.85 ? 0.5 : 0.7;
+
+    const star = document.createElementNS(svgNS, 'circle');
+    star.setAttribute('cx', cx);
+    star.setAttribute('cy', cy);
+    star.setAttribute('r', r);
+    star.setAttribute('fill', '#fff');
+    star.setAttribute('opacity', baseOpacity);
+    if (rand() < 0.3) {
+      star.classList.add('star--twinkle');
+      star.style.animationDelay = (rand() * 5) + 's';
+      star.style.animationDuration = (2 + rand() * 3) + 's';
+    }
+    starGroup.appendChild(star);
+  }
+  s.appendChild(starGroup);
+
+  // Grid
   const g = document.createElementNS(svgNS, 'g');
   g.setAttribute('class', 'grid-group');
   let d = '';
@@ -77,6 +112,7 @@ export function createMap(container) {
   filter.appendChild(blur);
   filter.appendChild(merge);
   defs.appendChild(filter);
+
   svg.appendChild(defs);
 
   // Dup SVG also needs the filter (same ID scoped to its own SVG)
@@ -178,12 +214,19 @@ export function buildConstellation(c, animate = true) {
   if (!animate) g.classList.add('constellation--fadein');
 
   c.lines.forEach(([a, b]) => {
+    const glow = document.createElementNS(svgNS, 'line');
+    glow.setAttribute('x1', stamps[a].x); glow.setAttribute('y1', stamps[a].y);
+    glow.setAttribute('x2', stamps[b].x); glow.setAttribute('y2', stamps[b].y);
+    glow.setAttribute('stroke', 'rgba(150, 200, 255, 0.25)');
+    glow.setAttribute('stroke-width', '12');
+    glow.setAttribute('stroke-linecap', 'round');
+    g.appendChild(glow);
+
     const line = document.createElementNS(svgNS, 'line');
     line.setAttribute('x1', stamps[a].x); line.setAttribute('y1', stamps[a].y);
     line.setAttribute('x2', stamps[b].x); line.setAttribute('y2', stamps[b].y);
-    line.setAttribute('stroke', '#ffd700');
-    line.setAttribute('stroke-width', '1.5');
-    line.setAttribute('opacity', '0.6');
+    line.setAttribute('stroke', 'rgba(210, 230, 255, 0.9)');
+    line.setAttribute('stroke-width', '2.5');
     line.setAttribute('stroke-linecap', 'round');
     g.appendChild(line);
   });
@@ -214,11 +257,13 @@ export function buildConstellation(c, animate = true) {
   if (dupConst) {
     dupConst.style.display = '';
     const dupG = g.cloneNode(true);
-    const dupArt = dupG.querySelector('.constellation-art');
-    if (dupArt && animate) {
-      dupArt.addEventListener('animationend', () => {
-        dupArt.classList.add('constellation-art--breathing');
-      }, { once: true });
+    if (animate) {
+      const dupArt = dupG.querySelector('.constellation-art');
+      if (dupArt) {
+        dupArt.addEventListener('animationend', () => {
+          dupArt.classList.add('constellation-art--breathing');
+        }, { once: true });
+      }
     }
     dupConst.appendChild(dupG);
   }

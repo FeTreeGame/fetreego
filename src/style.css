@@ -28,38 +28,6 @@ body {
     linear-gradient(180deg, #050510 0%, #0a0f1e 40%, #0d1525 70%, #080d18 100%);
 }
 
-#stars {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.star {
-  position: absolute;
-  border-radius: 50%;
-  background: #fff;
-}
-
-.star--sm {
-  width: 1px;
-  height: 1px;
-  opacity: 0.3;
-}
-
-.star--md {
-  width: 1.5px;
-  height: 1.5px;
-  opacity: 0.5;
-}
-
-.star--lg {
-  width: 2px;
-  height: 2px;
-  opacity: 0.7;
-  box-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
-}
-
 .star--twinkle {
   animation: twinkle 3s ease-in-out infinite alternate;
 }
@@ -182,7 +150,6 @@ body {
   animation: drawLine 2s ease-out forwards;
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
-  filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.4));
 }
 
 .constellation--fadein line {

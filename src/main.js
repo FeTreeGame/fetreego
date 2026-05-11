@@ -1,6 +1,5 @@
 import { camera, interaction, collected, saveCollected, cinematic } from './state.js';
 import { stamps, constellations } from './stamps.js';
-import { createStars } from './stars.js';
 import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform } from './map.js';
 import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation } from './camera.js';
 import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic } from './panel.js';
@@ -13,7 +12,6 @@ import { initDebug, updateDebug } from './debug.js';
 const app = document.getElementById('app');
 
 // --- Build UI ---
-createStars(app);
 createMap(app);
 initDebug();
 onTransform(updateDebug);
