@@ -126,7 +126,7 @@ body {
   color: rgba(160, 200, 255, 0.7);
 }
 
-#grid-toggle { left: 20px; }
+#debug-toggle { left: 20px; }
 #particle-toggle { left: 54px; }
 #lerp-toggle { left: 88px; }
 #bgm-toggle { left: 122px; }
@@ -144,7 +144,7 @@ body {
 
 .constellation-bbox {
   fill: transparent;
-  stroke: rgba(100, 160, 255, 0.15);
+  stroke: transparent;
   stroke-width: 1;
   stroke-dasharray: 6 4;
   cursor: var(--cursor-interact);
@@ -201,22 +201,29 @@ body {
 }
 
 .constellation-art {
-  stroke-dasharray: 5000;
-  stroke-dashoffset: 5000;
-  animation: drawArt 7s ease-out 2s forwards;
-  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.2));
+  opacity: 0;
+  animation: artFadeIn 1.5s ease-out 2s forwards;
+  filter: blur(2px) drop-shadow(0 0 8px rgba(140, 200, 255, 0.3));
+}
+
+@keyframes artFadeIn {
+  to { opacity: 0.55; }
+}
+
+.constellation-art--breathing {
+  animation: artBreathe 4s ease-in-out infinite alternate;
+}
+
+@keyframes artBreathe {
+  from { opacity: 0.4; }
+  to { opacity: 0.65; }
 }
 
 .constellation-art--instant {
-  stroke-dasharray: none;
-  stroke-dashoffset: 0;
-  animation: fadeIn 1.5s ease-out forwards;
+  animation: artFadeIn 1.5s ease-out forwards;
   opacity: 0;
 }
 
-@keyframes drawArt {
-  to { stroke-dashoffset: 0; }
-}
 
 #panel {
   position: absolute;

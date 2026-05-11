@@ -21,7 +21,7 @@ function ease(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-export function jumpToConstellation(c, clickedBBox) {
+export function jumpToConstellation(c, clickedBBox, cinematic) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const padding = 100;
@@ -35,9 +35,10 @@ export function jumpToConstellation(c, clickedBBox) {
   const bw = (maxX - minX) || 1;
   const bh = (maxY - minY) || 1;
 
+  const visibleH = cinematic ? vh * 0.76 : vh;
   const targetScale = Math.max(getMinScale(), Math.min(
     (vw - padding * 2) / bw,
-    (vh - padding * 2) / bh,
+    (visibleH - padding * 2) / bh,
     3
   ));
   const cx = (minX + maxX) / 2;

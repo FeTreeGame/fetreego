@@ -1,6 +1,6 @@
 import { stamps } from './stamps.js';
 import { collected, saveCollected, hashAnswer, interaction, cinematic } from './state.js';
-import { updateDots, checkConstellation } from './map.js';
+import { updateDots, checkConstellation, buildConstellation } from './map.js';
 import { jumpToConstellation } from './camera.js';
 import { playSFX } from './sound.js';
 
@@ -125,6 +125,7 @@ export function playConstellationCinematic(c, container) {
   cinematic.active = true;
   removePanel();
 
+  // Phase 1: viewport alignment + letterbox in (simultaneous)
   const topBar = document.createElement('div');
   topBar.className = 'letterbox letterbox--top';
   const bottomBar = document.createElement('div');
@@ -136,22 +137,28 @@ export function playConstellationCinematic(c, container) {
     topBar.classList.add('letterbox--in');
     bottomBar.classList.add('letterbox--in');
   });
+  jumpToConstellation(c, null, true);
 
+  // Phase 2: draw constellation after alignment completes (800ms lerp)
   setTimeout(() => {
-    jumpToConstellation(c);
-  }, 400);
+    buildConstellation(c, true);
+  }, 850);
 
+  // Phase 3: letterbox out + re-align to full viewport (simultaneous)
+  // line draw 2s + art fade 2s delay + 1.5s = 3.5s after build
   setTimeout(() => {
     topBar.classList.remove('letterbox--in');
-    bottomBar.classList.remove('letterbox--in');
     topBar.classList.add('letterbox--out');
+    bottomBar.classList.remove('letterbox--in');
     bottomBar.classList.add('letterbox--out');
-  }, 4000);
+
+    jumpToConstellation(c);
+  }, 4500);
 
   setTimeout(() => {
     topBar.remove();
     bottomBar.remove();
     cinematic.active = false;
     showPanel(container);
-  }, 4600);
+  }, 5100);
 }

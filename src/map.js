@@ -55,6 +55,34 @@ export function createMap(container) {
 
   svg = mapLayer.querySelector('svg');
 
+  // Glow filter for constellation art
+  const defs = document.createElementNS(svgNS, 'defs');
+  const filter = document.createElementNS(svgNS, 'filter');
+  filter.setAttribute('id', 'art-glow');
+  filter.setAttribute('x', '-50%');
+  filter.setAttribute('y', '-50%');
+  filter.setAttribute('width', '200%');
+  filter.setAttribute('height', '200%');
+  const blur = document.createElementNS(svgNS, 'feGaussianBlur');
+  blur.setAttribute('in', 'SourceGraphic');
+  blur.setAttribute('stdDeviation', '4');
+  blur.setAttribute('result', 'blur');
+  const merge = document.createElementNS(svgNS, 'feMerge');
+  const m1 = document.createElementNS(svgNS, 'feMergeNode');
+  m1.setAttribute('in', 'blur');
+  const m2 = document.createElementNS(svgNS, 'feMergeNode');
+  m2.setAttribute('in', 'SourceGraphic');
+  merge.appendChild(m1);
+  merge.appendChild(m2);
+  filter.appendChild(blur);
+  filter.appendChild(merge);
+  defs.appendChild(filter);
+  svg.appendChild(defs);
+
+  // Dup SVG also needs the filter (same ID scoped to its own SVG)
+  const dupDefs = defs.cloneNode(true);
+  mapLayerDup.querySelector('svg').appendChild(dupDefs);
+
   // Constellation group
   constellationGroup = document.createElementNS(svgNS, 'g');
   constellationGroup.setAttribute('class', 'constellation');
@@ -155,7 +183,7 @@ export function buildConstellation(c, animate = true) {
     line.setAttribute('x2', stamps[b].x); line.setAttribute('y2', stamps[b].y);
     line.setAttribute('stroke', '#ffd700');
     line.setAttribute('stroke-width', '1.5');
-    line.setAttribute('opacity', '0.7');
+    line.setAttribute('opacity', '0.6');
     line.setAttribute('stroke-linecap', 'round');
     g.appendChild(line);
   });
@@ -165,9 +193,17 @@ export function buildConstellation(c, animate = true) {
     art.setAttribute('class', 'constellation-art');
     art.setAttribute('d', c.art);
     art.setAttribute('fill', 'none');
-    art.setAttribute('stroke', 'rgba(255, 215, 0, 0.3)');
-    art.setAttribute('stroke-width', '1');
-    if (!animate) art.classList.add('constellation-art--instant');
+    art.setAttribute('stroke', 'rgba(140, 200, 255, 0.9)');
+    art.setAttribute('stroke-width', '6');
+    art.setAttribute('filter', 'url(#art-glow)');
+    if (!animate) {
+      art.classList.add('constellation-art--breathing');
+    } else {
+      art.addEventListener('animationend', () => {
+        art.classList.remove('constellation-art');
+        art.classList.add('constellation-art', 'constellation-art--breathing');
+      }, { once: true });
+    }
     g.appendChild(art);
   }
 
@@ -177,7 +213,14 @@ export function buildConstellation(c, animate = true) {
   const dupConst = dupSvg.querySelector('.constellation');
   if (dupConst) {
     dupConst.style.display = '';
-    dupConst.appendChild(g.cloneNode(true));
+    const dupG = g.cloneNode(true);
+    const dupArt = dupG.querySelector('.constellation-art');
+    if (dupArt && animate) {
+      dupArt.addEventListener('animationend', () => {
+        dupArt.classList.add('constellation-art--breathing');
+      }, { once: true });
+    }
+    dupConst.appendChild(dupG);
   }
 }
 
@@ -186,7 +229,6 @@ export function checkConstellation() {
   constellations.forEach(c => {
     const allDone = c.stamps.every(i => collected.has(stamps[i].id));
     if (allDone && !builtConstellations.has(c.id)) {
-      buildConstellation(c, true);
       completed = c;
     }
   });
