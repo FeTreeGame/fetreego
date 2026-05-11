@@ -101,7 +101,6 @@ body {
 #particle-toggle { left: 88px; }
 #lerp-toggle { left: 122px; }
 #bgm-toggle { left: 156px; }
-#focus-exit { left: 190px; font-size: 16px; font-weight: bold; }
 
 .grid-line {
   fill: none;
@@ -150,9 +149,17 @@ body {
   filter: drop-shadow(0 0 12px rgba(255, 240, 140, 0.8)) drop-shadow(0 0 4px rgba(255, 220, 80, 0.6));
 }
 
+.focus-active .stamp-dot:hover + .stamp-dot-visual.stamp-dot--undone {
+  filter: drop-shadow(0 0 12px rgba(140, 200, 255, 0.8)) drop-shadow(0 0 4px rgba(100, 160, 255, 0.6));
+}
+
 .stamp-dot-visual.stamp-selected {
   transform: scale(1.6);
   filter: drop-shadow(0 0 12px rgba(255, 240, 140, 0.8)) drop-shadow(0 0 4px rgba(255, 220, 80, 0.6));
+}
+
+.stamp-dot-visual.stamp-selected.stamp-dot--undone {
+  filter: drop-shadow(0 0 12px rgba(140, 200, 255, 0.8)) drop-shadow(0 0 4px rgba(100, 160, 255, 0.6));
 }
 
 .stamp-dot-visual.stamp-selected-bounce {
@@ -179,13 +186,15 @@ body {
   filter: drop-shadow(0 0 4px rgba(255, 240, 140, 0.5));
 }
 
-.stamp-dot--active {
-  filter: drop-shadow(0 0 10px rgba(160, 200, 255, 0.7));
-}
-
 .stamp-dot--hover-glow {
   transform: scale(1.4);
   filter: drop-shadow(0 0 12px rgba(255, 240, 140, 0.8)) drop-shadow(0 0 4px rgba(255, 220, 80, 0.6));
+  transition: transform 0.3s, filter 0.3s;
+}
+
+.stamp-dot--hover-glow-cold {
+  transform: scale(1.4);
+  filter: drop-shadow(0 0 12px rgba(140, 200, 255, 0.8)) drop-shadow(0 0 4px rgba(100, 160, 255, 0.6));
   transition: transform 0.3s, filter 0.3s;
 }
 
@@ -245,28 +254,6 @@ body {
   opacity: 0;
 }
 
-
-#panel {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 200;
-  background: rgba(8, 12, 24, 0.6);
-  border: 1px solid rgba(60, 80, 120, 0.2);
-  backdrop-filter: blur(10px);
-  padding: 24px 32px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  min-width: 300px;
-  max-width: 400px;
-  border-radius: 2px;
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(100, 140, 200, 0.08);
-}
 
 .clue-image {
   width: 120px;
@@ -588,7 +575,6 @@ body {
   border: 1px solid rgba(60, 80, 120, 0.2);
   padding: 14px 16px;
   border-radius: 2px;
-  cursor: pointer;
   transition: border-color 0.3s, background 0.3s;
   display: flex;
   align-items: center;
@@ -596,18 +582,8 @@ body {
   gap: 12px;
 }
 
-.collection-stamp:hover {
-  border-color: rgba(100, 160, 255, 0.4);
-  background: rgba(100, 160, 255, 0.03);
-}
-
 .collection-stamp--done {
   border-color: rgba(74, 222, 128, 0.2);
-}
-
-.collection-stamp--done:hover {
-  border-color: rgba(74, 222, 128, 0.5);
-  background: rgba(74, 222, 128, 0.03);
 }
 
 .collection-stamp-clue {
@@ -673,6 +649,12 @@ body {
   align-items: center;
   justify-content: flex-start;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+#focus-panel.focus-panel--visible {
+  opacity: 1;
 }
 
 .focus-inner {
@@ -692,6 +674,47 @@ body {
     inset 0 1px 0 rgba(100, 140, 200, 0.08);
 }
 
+.focus-exit-row {
+  flex: 0 0 10%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+}
+
+.focus-exit-btn {
+  background: none;
+  border: 1px solid rgba(60, 80, 120, 0.3);
+  color: rgba(160, 200, 255, 0.5);
+  font-size: 1.6em;
+  height: 70%;
+  aspect-ratio: 1;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.focus-exit-btn:hover {
+  border-color: rgba(100, 160, 255, 0.6);
+  color: rgba(200, 220, 255, 0.9);
+}
+
+.focus-name {
+  flex: 0 0 10%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4em;
+  letter-spacing: 0.15em;
+  color: rgba(140, 180, 255, 0.3);
+  border-bottom: 1px solid rgba(60, 80, 120, 0.2);
+}
+
+.focus-name--revealed {
+  color: rgba(200, 220, 255, 0.9);
+  text-shadow: 0 0 12px rgba(140, 180, 255, 0.4);
+}
+
 .focus-hint {
   flex: 1;
   min-height: 0;
@@ -700,7 +723,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: 12px;
+}
+
+.focus-stamp-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(60, 80, 120, 0.2);
   border-bottom: 1px solid rgba(60, 80, 120, 0.2);
+  padding: 12px 0;
 }
 
 .focus-stamp-list {
@@ -710,7 +742,6 @@ body {
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
-  padding-top: 12px;
 }
 
 .focus-stamp {
@@ -765,11 +796,6 @@ body {
   text-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
 }
 
-.focus-stamp-date {
-  font-size: 10px;
-  color: rgba(100, 140, 200, 0.4);
-  white-space: nowrap;
-}
 
 .debug-visible #focus-panel {
   outline: 2px dashed rgba(255, 80, 80, 0.4);

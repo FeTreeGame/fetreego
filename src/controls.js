@@ -4,19 +4,6 @@ import { playSFX } from './sound.js';
 import { toggleDebug, isDebugVisible } from './debug.js';
 import { toggleConstellation, isConstellationVisible } from './map.js';
 
-let exitBtn = null;
-let onExitCallback = null;
-
-export function showExitButton(onExit) {
-  onExitCallback = onExit;
-  if (exitBtn) exitBtn.style.display = '';
-}
-
-export function hideExitButton() {
-  onExitCallback = null;
-  if (exitBtn) exitBtn.style.display = 'none';
-}
-
 export function createControls(container) {
   const defs = [
     { id: 'debug-toggle', label: '#', isActive: () => isDebugVisible(), onToggle: toggleDebug },
@@ -60,17 +47,5 @@ export function createControls(container) {
       startBGM(0.4);
       bgmBtn.classList.add('active');
     }
-  });
-
-  exitBtn = document.createElement('button');
-  exitBtn.id = 'focus-exit';
-  exitBtn.className = 'toggle-btn';
-  exitBtn.textContent = '×';
-  exitBtn.style.display = 'none';
-  container.appendChild(exitBtn);
-
-  exitBtn.addEventListener('click', () => {
-    playSFX('toggle');
-    if (onExitCallback) onExitCallback();
   });
 }

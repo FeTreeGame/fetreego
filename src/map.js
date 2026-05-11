@@ -1,5 +1,5 @@
 import { stamps, constellations, getConstellationBBox } from './stamps.js';
-import { MAP_W, MAP_H, GRID_SPACING, collected, camera, focus, interaction } from './state.js';
+import { MAP_W, MAP_H, GRID_SPACING, collected, camera, focus, interaction, cinematic } from './state.js';
 import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -194,20 +194,20 @@ export function updateDots(activeStamp) {
     const active = activeStamp === i;
     const r = 17;
     dot.el.setAttribute('d', starPath(dot.x, dot.y, r));
-    const color = done ? 'rgba(255, 240, 140, 0.95)' : active ? 'rgba(200, 190, 140, 0.9)' : 'rgba(180, 175, 130, 0.5)';
+    const color = done ? 'rgba(255, 240, 140, 0.95)' : active ? 'rgba(180, 190, 210, 0.9)' : 'rgba(140, 150, 170, 0.4)';
     dot.el.setAttribute('fill', color);
     dot.el.setAttribute('stroke', 'none');
-    dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}${active ? ' stamp-dot--active' : ''}`);
+    dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ' stamp-dot--undone'}`);
   });
   dupDotElements.forEach((dot, i) => {
     const s = stamps[i];
     const done = collected.has(s.id);
     const r = 17;
     dot.el.setAttribute('d', starPath(dot.x, dot.y, r));
-    const color = done ? 'rgba(255, 240, 140, 0.95)' : 'rgba(180, 175, 130, 0.5)';
+    const color = done ? 'rgba(255, 240, 140, 0.95)' : 'rgba(140, 150, 170, 0.4)';
     dot.el.setAttribute('fill', color);
     dot.el.setAttribute('stroke', 'none');
-    dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}`);
+    dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ' stamp-dot--undone'}`);
   });
 }
 
@@ -347,6 +347,20 @@ export function restoreConstellations() {
   });
 }
 
+export function hideBBoxes() {
+  bboxRects.forEach(e => {
+    e.rect.style.display = 'none';
+    e.dupRect.style.display = 'none';
+  });
+}
+
+export function showBBoxes() {
+  bboxRects.forEach(e => {
+    e.rect.style.display = '';
+    e.dupRect.style.display = '';
+  });
+}
+
 export function resetConstellations() {
   builtConstellations.clear();
   constellationGroup.querySelectorAll('g[data-constellation]').forEach(g => g.remove());
@@ -370,11 +384,13 @@ const PROXIMITY_SCALE = 1.3;
 
 function setBBoxGlow(entry, on, side = 'both') {
   const c = entry.constellation;
+  const done = c.stamps.every(i => collected.has(stamps[i].id));
+  const cls = done ? 'stamp-dot--hover-glow' : 'stamp-dot--hover-glow-cold';
   const doPrimary = side === 'both' || side === 'primary';
   const doDup = side === 'both' || side === 'dup';
   c.stamps.forEach(si => {
-    if (doPrimary) dotElements[si]?.el.classList.toggle('stamp-dot--hover-glow', on);
-    if (doDup) dupDotElements[si]?.el.classList.toggle('stamp-dot--hover-glow', on);
+    if (doPrimary) dotElements[si]?.el.classList.toggle(cls, on);
+    if (doDup) dupDotElements[si]?.el.classList.toggle(cls, on);
   });
   if (!entry.glowGroups) entry.glowGroups = svg.querySelectorAll(`g[data-constellation="${c.id}"]`);
   if (!entry.glowDupGroups) entry.glowDupGroups = mapLayerDup.querySelectorAll(`g[data-constellation="${c.id}"]`);
@@ -383,7 +399,7 @@ function setBBoxGlow(entry, on, side = 'both') {
 }
 
 export function updateBBoxProximity(screenX, screenY) {
-  if (focus.constellation) return;
+  if (focus.constellation || cinematic.active) return;
   const scaledW = MAP_W * camera.scale;
   const renderX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;
 

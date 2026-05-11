@@ -1,8 +1,6 @@
 import { stamps, constellations } from './stamps.js';
-import { collected, interaction } from './state.js';
-import { updateDots } from './map.js';
+import { collected } from './state.js';
 import { jumpToConstellation } from './camera.js';
-import { showPanel } from './panel.js';
 import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -168,12 +166,6 @@ function buildStampList(content, appContainer) {
       lock.textContent = '?';
       item.appendChild(lock);
     }
-
-    item.addEventListener('click', () => {
-      interaction.activeStamp = si;
-      updateDots(interaction.activeStamp);
-      showPanel(appContainer);
-    });
 
     list.appendChild(item);
   });

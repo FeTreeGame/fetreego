@@ -1,11 +1,11 @@
 import { camera, interaction, collected, saveCollected, cinematic, focus } from './state.js';
 import { stamps, constellations } from './stamps.js';
 import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, resetConstellations, onTransform, clearHoverGlow, updateBBoxProximity, enterFocus, exitFocus, selectStamp, deselectStamp } from './map.js';
-import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping, saveViewport, restoreViewport } from './camera.js';
-import { createCounter, updateCount, removePanel, showFocusPanel, removeFocusPanel, showFocusHint, setFocusExitCallback, playFocusCinematic } from './panel.js';
+import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping, saveViewport, restoreViewport, setAlign } from './camera.js';
+import { createCounter, updateCount, showFocusPanel, removeFocusPanel, showFocusHint, setFocusExitCallback, playFocusCinematic } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
-import { createControls, showExitButton, hideExitButton } from './controls.js';
+import { createControls } from './controls.js';
 import { playSFX } from './sound.js';
 import { initDebug, updateDebug } from './debug.js';
 
@@ -35,8 +35,6 @@ mapContainer.addEventListener('pointerdown', (e) => {
     showFocusHint(interaction.activeStamp);
     return;
   }
-  if (e.target.closest('#panel')) return;
-
   playSFX('mouseDown');
   camera._dragStartX = e.clientX;
   camera._dragStartY = e.clientY;
@@ -72,23 +70,19 @@ mapContainer.addEventListener('pointerup', (e) => {
       enterFocus(c);
       showFocusPanel(app, c);
       const doExit = () => {
-        removeFocusPanel();
-        removePanel(true);
+        removeFocusPanel(true);
         interaction.activeStamp = null;
         updateDots(interaction.activeStamp);
         deselectStamp();
         exitFocus();
         restoreViewport();
-        hideExitButton();
         setFocusExitCallback(null);
       };
       setFocusExitCallback(doExit);
-      showExitButton(doExit);
     } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#focus-panel')) {
       interaction.activeStamp = null;
       updateDots(interaction.activeStamp);
       deselectStamp();
-      removePanel();
     }
   }
 
@@ -147,7 +141,9 @@ window.addEventListener('keydown', (e) => {
 });
 
 // --- Init ---
-applyTransform();
+setAlign('center');
+jumpToConstellation(constellations[0], null, false, true);
+setAlign('leftFit');
 updateDots(interaction.activeStamp);
 updateCount();
 restoreConstellations();
