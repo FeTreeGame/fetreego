@@ -35,6 +35,7 @@ mapContainer.addEventListener('pointerdown', (e) => {
   }
   if (e.target.closest('#panel')) return;
 
+  playSFX('mouseDown');
   interaction.isDragging = true;
   camera._dragStartX = e.clientX;
   camera._dragStartY = e.clientY;
@@ -70,6 +71,7 @@ mapContainer.addEventListener('pointerup', (e) => {
     }
   }
 
+  if (interaction.isDragging && !wasClick) playSFX('mouseUp');
   interaction.isDragging = false;
   onDragEnd();
   pointerDownTarget = null;

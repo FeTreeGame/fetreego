@@ -38,7 +38,8 @@
   - [x] 칩튠 효과음 (Web Audio API) — collect, wrong, constellation, click, hover, toggle, panelOpen/Close, collectionOpen/Close, zoom, bboxHover, bboxClick
   - [x] 배경음악: interactive-plains 사운드 부문 조사 후 별자리 테마 BGM 제작·등록
   - [x] 효과음 재사용성 고려 설계 — 레지스트리 패턴 (playSFX/registerSFX), 파일 에셋 교체 지원
-  - [x] bbox hover/click SFX — 공유 IIFE + 순환 배열 구조 (현재 G6 고정, 확장 가능), convolver reverb
+  - [x] bbox click SFX — G6→C7 two-tone (panelOpen 스타일), bbox hover — 무음
+  - [x] mouseDown/mouseUp SFX — 여백+bbox 영역 (stamp/panel 제외)
   - [x] 패널 전환 시 panelClose SFX 생략 (열려있는 상태에서 다른 스탬프 클릭)
   - [ ] BGM 레이어링: 별자리 완성 수에 따라 채널 점진 추가 (arp → +pad → +chime → +bass)
   - [ ] 직접 녹음 사운드 테마 추가 (효과음 + 배경음악 모두)

@@ -67,76 +67,25 @@ const registry = {
     play: () => playTone(2637, 0.03, 'sine', 0.08),
   },
 
-  // constellation bbox hover/click — shared cycling pitch with reverb
-  ...(() => {
-    const scale = [1568];
-    let idx = 0;
-    let lastFreq = scale[0];
+  // mouse down/up
+  mouseDown: {
+    type: 'procedural',
+    play: () => playTone(1400, 0.04, 'sine', 0.10),
+  },
+  mouseUp: {
+    type: 'procedural',
+    play: () => playTone(1600, 0.04, 'sine', 0.10),
+  },
 
-    function playChime(volume, duration, wetVal, dryVal) {
-      const c = getCtx();
-      const t = c.currentTime;
-
-      const osc = c.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = lastFreq;
-
-      const gain = c.createGain();
-      gain.gain.setValueAtTime(volume, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-
-      const convolver = c.createConvolver();
-      const rate = c.sampleRate;
-      const len = rate * duration;
-      const buf = c.createBuffer(2, len, rate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-        }
-      }
-      convolver.buffer = buf;
-
-      const wet = c.createGain();
-      wet.gain.value = wetVal;
-      const dry = c.createGain();
-      dry.gain.value = dryVal;
-
-      const mix = c.createGain();
-      mix.gain.value = 1;
-
-      osc.connect(gain);
-      gain.connect(dry);
-      gain.connect(convolver);
-      convolver.connect(wet);
-      dry.connect(mix);
-      wet.connect(mix);
-      mix.connect(c.destination);
-
-      osc.start(t);
-      osc.stop(t + duration);
-    }
-
-    return {
-      bboxHover: {
-        type: 'procedural',
-        play: () => {
-          lastFreq = scale[idx];
-          idx = (idx + 1) % scale.length;
-          playChime(0.12, 1.0, 0.35, 0.65);
-        },
-      },
-      bboxClick: {
-        type: 'procedural',
-        play: () => {
-          const saved = lastFreq;
-          lastFreq = 2093;
-          playChime(0.20, 1.2, 0.45, 0.55);
-          lastFreq = saved;
-        },
-      },
-    };
-  })(),
+  // constellation bbox
+  bboxHover: { type: 'procedural', play: () => {} },
+  bboxClick: {
+    type: 'procedural',
+    play: () => {
+      playTone(1568, 0.08, 'sine', 0.18);
+      setTimeout(() => playTone(2093, 0.08, 'sine', 0.15), 50);
+    },
+  },
 
   // panel open/close
   panelOpen: {

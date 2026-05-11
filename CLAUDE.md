@@ -44,7 +44,7 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Debug toggle**: `#` button controls grid + bbox outlines + center points + proximity circumscribed circles + wrap boundary as a single group; SVG `overflow: visible` for border-crossing circles
 - **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection
 - **Transform callbacks**: `onTransform(cb)` registers per-frame hooks (used by debug)
-- **SFX**: Registry pattern — `playSFX(key)` single interface, all sine-based; bbox hover/click share IIFE with cycling pitch array (currently G6 fixed, expandable) + convolver reverb; hover G6(1568Hz), click C7(2093Hz) 5th above; panel reopen (stamp switch) skips panelClose SFX
+- **SFX**: Registry pattern — `playSFX(key)` single interface, all sine-based; bbox hover silent, bbox click G6→C7 two-tone (panelOpen style); mouseDown/mouseUp on empty space + bbox (not stamp/panel); panel reopen (stamp switch) skips panelClose SFX
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination
 - **BGM channels**: `activeChannels` array controls which layers render (pad/arp/bass/chime)
 

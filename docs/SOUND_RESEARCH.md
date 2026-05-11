@@ -102,8 +102,9 @@ FeTreeGO는 수집+탐험이 핵심이므로, nightSong보다 약간 더 "움직
 
 - [x] SFX 레지스트리 패턴 (`playSFX(key)` / `registerSFX(key, entry)`)
 - [x] 파일 에셋 교체 경로 (`{ type: 'file', src, volume }` → fetch + decodeAudioData)
-- [x] 상호작용 효과음 12종: collect, wrong, constellation, click, toggle, hover, panelOpen/Close, collectionOpen/Close, zoom, bboxHover, bboxClick
-- [x] bbox hover/click — 공유 IIFE 구조, 순환 배열(현재 G6 고정), convolver reverb; hover G6(1568Hz) → click C7(2093Hz, 5도 위)
+- [x] 상호작용 효과음 14종: collect, wrong, constellation, click, toggle, hover, mouseDown, mouseUp, panelOpen/Close, collectionOpen/Close, zoom, bboxHover(silent), bboxClick
+- [x] bbox click — G6→C7 two-tone (panelOpen 스타일), bbox hover — 무음 (리버브 chime 제거)
+- [x] mouseDown/mouseUp — 여백+bbox 클릭/드래그 시 재생 (stamp/panel 제외)
 - [x] 패널 전환 시 panelClose SFX 생략 (스탬프 간 전환 시 open만 재생)
 - [x] BGM 채널 활성화 배열 (`activeChannels`) — 코드 레벨 세션 전환
 - [x] BGM FX 체인: reverb (4-tap feedback delay) + ping-pong stereo delay + fade-in/out
