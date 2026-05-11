@@ -107,6 +107,55 @@ SDT의 통합 조절과 정확히 일치하는 방향.
 
 ---
 
+## 6. 게임 기반 학습의 구조적 한계 — 왜 교육에 게임을 투입하기 어려운가?
+
+### "초콜릿 브로콜리" 딜레마
+
+교육용 게임 설계의 고질적 양극단:
+
+| 방향 | 결과 |
+|------|------|
+| 재미 우선 (게임에 교육을 끼워넣기) | 학습 목표에서 이탈, 놀기만 함 |
+| 교육 우선 (교육에 게임 껍데기 입히기) | 흥미 유발 실패, 일반 수업보다 못함 |
+
+게임 활동이 학습 목표에서 이탈하거나, 너무 교육적이라 흥미를 촉발하지 못하는 문제가 반복 보고됨 (Frontiers, 2021).
+
+### 동기 부여 ≠ 학습 성취
+
+메타분석 결과, 게이미피케이션은 동기(motivation)와 참여(engagement)를 올리지만,
+이것이 자동으로 학업 성취(academic performance)로 전이되지 않음.
+"motivation is not synonymous with academic success" (Zeng et al., 2024).
+
+### 신기 효과(Novelty Effect)의 감쇠
+
+외적 보상 체계(포인트, 배지)는 단기적으로 강력하지만, 노출 반복 시 효과 급감.
+장기적으로는 원래 있던 내적 동기까지 잠식 가능 — 과정당화 효과와 동일 구조 (PMC, 2023).
+
+### 전이 문제(Transfer Problem)
+
+게임 안에서 학습한 것이 게임 밖으로 전이되기 어려움:
+- 게임 지식은 "그 게임에서 이기기 위한 맥락"에 고정됨
+- 탈맥락화(decontextualization)가 일어나지 않으면 현실 적용 불가
+- 교육 설계자가 전이 경로를 명시적으로 설계해야 하지만, 그러면 게임성이 훼손됨
+
+### SDT 관점의 불균형
+
+게이미피케이션은 자율성(autonomy)과 관계성(relatedness) 인식은 높이지만,
+**유능감(competence)에는 거의 영향이 없다**는 메타분석 결과 (Springer, 2023).
+"재밌고 연결된 느낌"은 주지만 "나는 이걸 잘할 수 있다"는 감각은 주지 못함.
+
+### 제도적 장벽
+
+| 장벽 | 내용 |
+|------|------|
+| 교육과정 정합성 | 국가 교육과정과 게임 내용을 맞추기 어려움 |
+| 시간 | 수업 시간 내에 게임 활동을 넣을 여유 부족 |
+| 교사 역량 | 게임 활용 교수법 훈련 부재 |
+| 인식 | "게임 = 오락" 공적 인식, 교육 활동으로 인정받지 못함 |
+| 비용 | 장비, 소프트웨어, 교사 연수 자원 필요 |
+
+---
+
 ## 참고 문헌
 
 - Ryan & Deci (2020) — Intrinsic and extrinsic motivation from a SDT perspective
@@ -119,3 +168,11 @@ SDT의 통합 조절과 정확히 일치하는 방향.
 - Octalysis Framework — Yu-kai Chou
 - From badges to boss challenges: scaffolded design (2023, ScienceDirect)
 - Grenier (2024) — SDT and team motivation (IAAP)
+- Barriers to Digital Game-Based Learning (2021, Technology Knowledge & Learning, Springer)
+- Games in Schools: Teachers' Perceptions of Barriers (2016, ERIC EJ1182699)
+- How to Implement Game-Based Learning in a Smart Classroom (2021, Frontiers in Psychology)
+- Examining Effectiveness of Gamification: Meta-analysis (2023, Frontiers in Psychology)
+- Zeng et al. (2024) — Impact of gamification on academic performance: Meta-analysis (British Journal of Educational Technology)
+- Gamification enhances intrinsic motivation, autonomy and relatedness but minimal impact on competency (2023, Springer ETR&D)
+- Think Games on the Fly, Not Gamify (2015, PMC)
+- Gamified Learning Strategies and Student Motivation: Systematic Review (2023, PMC)
