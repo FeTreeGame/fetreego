@@ -17,6 +17,10 @@ window.addEventListener('resize', () => {
 
 let lerpAnim = null;
 
+export function isLerping() {
+  return lerpAnim !== null;
+}
+
 function ease(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }

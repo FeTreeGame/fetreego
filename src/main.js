@@ -1,7 +1,7 @@
 import { camera, interaction, collected, saveCollected, cinematic } from './state.js';
 import { stamps, constellations } from './stamps.js';
 import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform } from './map.js';
-import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation } from './camera.js';
+import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping } from './camera.js';
 import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
@@ -24,7 +24,7 @@ createParticles(app);
 let pointerDownTarget = null;
 
 mapContainer.addEventListener('pointerdown', (e) => {
-  if (cinematic.active) return;
+  if (cinematic.active || isLerping()) return;
   pointerDownTarget = e.target;
   const dot = e.target.closest('.stamp-dot');
   if (dot) {
@@ -45,12 +45,12 @@ mapContainer.addEventListener('pointerdown', (e) => {
 });
 
 mapContainer.addEventListener('pointermove', (e) => {
-  if (cinematic.active || !interaction.isDragging) return;
+  if (cinematic.active || isLerping() || !interaction.isDragging) return;
   onDragMove(e);
 });
 
 mapContainer.addEventListener('pointerup', (e) => {
-  if (cinematic.active) { interaction.isDragging = false; return; }
+  if (cinematic.active || isLerping()) { interaction.isDragging = false; return; }
   const dx = e.clientX - (camera._dragStartX || e.clientX);
   const dy = e.clientY - (camera._dragStartY || e.clientY);
   const wasClick = Math.abs(dx) + Math.abs(dy) <= 10;
@@ -74,7 +74,7 @@ mapContainer.addEventListener('pointerup', (e) => {
 });
 
 mapContainer.addEventListener('wheel', (e) => {
-  if (cinematic.active) { e.preventDefault(); return; }
+  if (cinematic.active || isLerping()) { e.preventDefault(); return; }
   onWheel(e);
 }, { passive: false });
 
