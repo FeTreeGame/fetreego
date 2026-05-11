@@ -98,11 +98,19 @@ FeTreeGO는 수집+탐험이 핵심이므로, nightSong보다 약간 더 "움직
 
 ---
 
+## 구현 완료
+
+- [x] SFX 레지스트리 패턴 (`playSFX(key)` / `registerSFX(key, entry)`)
+- [x] 파일 에셋 교체 경로 (`{ type: 'file', src, volume }` → fetch + decodeAudioData)
+- [x] 상호작용 효과음 10종: collect, wrong, constellation, click, toggle, hover, panelOpen/Close, collectionOpen/Close, zoom
+- [x] BGM 채널 활성화 배열 (`activeChannels`) — 코드 레벨 세션 전환
+- [x] BGM FX 체인: reverb (4-tap feedback delay) + ping-pong stereo delay + fade-in/out
+
 ## 향후 확장
 
+- [ ] BGM 레이어링: 별자리 완성 수 → 채널 점진 추가
 - [ ] 별자리별 고유 BGM 테마 (Arbor: 자연/목관, Noctis: 어둠/현, Chroma: 색채/신스)
 - [ ] 테마 전환 시 크로스페이드
 - [ ] 볼륨 슬라이더 UI (controls 확장)
 - [ ] iOS AudioContext resume 대응
 - [ ] 직접 녹음 사운드 옵션 (효과음 + BGM)
-- [ ] 효과음 공유 에셋 풀 (테마 매핑)

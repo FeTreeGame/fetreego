@@ -28,10 +28,11 @@
 - [ ] 모험 일지 — FeTreeOS 연동
 - [ ] 바운딩 박스 상호작용 확장 (진입/퇴장 모드)
 - [ ] 사운드 디자인
-  - [x] 칩튠 효과음 (Web Audio API) — collect, wrong, constellation, click
-  - [ ] 배경음악: interactive-plains 사운드 부문 조사 후 별자리 테마 BGM 제작·등록
+  - [x] 칩튠 효과음 (Web Audio API) — collect, wrong, constellation, click, hover, toggle, panelOpen/Close, collectionOpen/Close, zoom
+  - [x] 배경음악: interactive-plains 사운드 부문 조사 후 별자리 테마 BGM 제작·등록
+  - [x] 효과음 재사용성 고려 설계 — 레지스트리 패턴 (playSFX/registerSFX), 파일 에셋 교체 지원
+  - [ ] BGM 레이어링: 별자리 완성 수에 따라 채널 점진 추가 (arp → +pad → +chime → +bass)
   - [ ] 직접 녹음 사운드 테마 추가 (효과음 + 배경음악 모두)
-  - [ ] 효과음 재사용성 고려 설계 (공유 에셋 풀, 테마별 매핑)
 - [ ] 유저 커스텀 별자리 — 그림(아트워크) 지원
   - [ ] interactive-plains 그리기 메커니즘 확장 (벡터 스트로크 → SVG path 연결)
   - [ ] 유저가 그린 드로잉을 constellation `art` 필드로 변환·저장

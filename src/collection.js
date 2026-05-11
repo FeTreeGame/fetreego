@@ -3,6 +3,7 @@ import { collected, interaction } from './state.js';
 import { updateDots } from './map.js';
 import { jumpToConstellation } from './camera.js';
 import { showPanel } from './panel.js';
+import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
@@ -21,6 +22,7 @@ export function createCollection(container) {
   container.appendChild(collectionOverlay);
 
   btn.addEventListener('click', () => {
+    playSFX('collectionOpen');
     collectionView = null;
     buildCollection(container);
     collectionOverlay.style.display = '';
@@ -37,7 +39,7 @@ function buildCollection(appContainer) {
     const backBtn = document.createElement('button');
     backBtn.className = 'collection-back';
     backBtn.textContent = '←';
-    backBtn.addEventListener('click', () => { collectionView = null; buildCollection(appContainer); });
+    backBtn.addEventListener('click', () => { playSFX('collectionClose'); collectionView = null; buildCollection(appContainer); });
     header.appendChild(backBtn);
   }
 
@@ -55,7 +57,7 @@ function buildCollection(appContainer) {
   const closeBtn = document.createElement('button');
   closeBtn.className = 'collection-close';
   closeBtn.textContent = '×';
-  closeBtn.addEventListener('click', () => { collectionOverlay.style.display = 'none'; collectionView = null; });
+  closeBtn.addEventListener('click', () => { playSFX('collectionClose'); collectionOverlay.style.display = 'none'; collectionView = null; });
   header.appendChild(closeBtn);
   collectionOverlay.appendChild(header);
 
@@ -123,6 +125,7 @@ function buildConstellationList(content, appContainer) {
     item.appendChild(prog);
 
     item.addEventListener('click', () => {
+      playSFX('click');
       collectionView = ci;
       jumpToConstellation(c);
       buildCollection(appContainer);

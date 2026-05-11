@@ -1,5 +1,6 @@
 import { toggles } from './state.js';
 import { startBGM, stopBGM, isBGMPlaying } from './bgm.js';
+import { playSFX } from './sound.js';
 
 export function createControls(container) {
   const defs = [
@@ -18,6 +19,7 @@ export function createControls(container) {
     container.appendChild(btn);
 
     btn.addEventListener('click', () => {
+      playSFX('toggle');
       toggles[toggle] = !toggles[toggle];
       btn.classList.toggle('active', toggles[toggle]);
       if (onToggle) onToggle(toggles[toggle]);
@@ -32,6 +34,7 @@ export function createControls(container) {
   container.appendChild(bgmBtn);
 
   bgmBtn.addEventListener('click', () => {
+    playSFX('toggle');
     if (isBGMPlaying()) {
       stopBGM();
       bgmBtn.classList.remove('active');

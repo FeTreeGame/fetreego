@@ -1,5 +1,6 @@
 import { stamps, constellations } from './stamps.js';
 import { MAP_W, MAP_H, GRID_SPACING, collected, camera } from './state.js';
+import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
@@ -100,6 +101,7 @@ export function createMap(container) {
       hit.setAttribute('fill', 'transparent');
       hit.setAttribute('class', 'stamp-dot');
       hit.setAttribute('data-index', i);
+      hit.addEventListener('mouseenter', () => playSFX('hover'));
       targetSvg.appendChild(hit);
 
       const circle = document.createElementNS(svgNS, 'circle');

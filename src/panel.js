@@ -2,7 +2,7 @@ import { stamps } from './stamps.js';
 import { collected, saveCollected, hashAnswer, interaction, cinematic } from './state.js';
 import { updateDots, checkConstellation } from './map.js';
 import { jumpToConstellation } from './camera.js';
-import { sfxCollect, sfxWrong, sfxConstellation } from './sound.js';
+import { playSFX } from './sound.js';
 
 let panelEl = null;
 let countEl = null;
@@ -20,6 +20,7 @@ export function updateCount() {
 export function showPanel(container) {
   removePanel();
   if (interaction.activeStamp === null) return;
+  playSFX('panelOpen');
 
   const s = stamps[interaction.activeStamp];
   const done = collected.has(s.id);
@@ -88,14 +89,14 @@ export function showPanel(container) {
         updateCount();
         const completedConst = checkConstellation();
         if (completedConst) {
-          sfxConstellation();
+          playSFX('constellation');
           playConstellationCinematic(completedConst, container);
         } else {
-          sfxCollect();
+          playSFX('collect');
           showPanel(container);
         }
       } else {
-        sfxWrong();
+        playSFX('wrong');
         wrongEl.textContent = '...';
         setTimeout(() => { wrongEl.textContent = ''; }, 1500);
       }
@@ -114,6 +115,7 @@ export function showPanel(container) {
 
 export function removePanel() {
   if (panelEl) {
+    playSFX('panelClose');
     panelEl.remove();
     panelEl = null;
   }

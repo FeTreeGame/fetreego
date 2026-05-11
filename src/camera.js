@@ -1,6 +1,7 @@
 import { stamps } from './stamps.js';
 import { camera, toggles } from './state.js';
 import { applyTransform, normalizePanX } from './map.js';
+import { playSFX } from './sound.js';
 
 let lerpAnim = null;
 
@@ -114,6 +115,8 @@ export function onDragEnd() {
   inertiaAnim = requestAnimationFrame(inertiaStep);
 }
 
+let lastZoomSfx = 0;
+
 export function onWheel(e) {
   e.preventDefault();
   const vw = window.innerWidth;
@@ -128,4 +131,10 @@ export function onWheel(e) {
   camera.panY = cy - (cy - camera.panY) * (camera.scale / prevScale);
 
   applyTransform();
+
+  const now = Date.now();
+  if (now - lastZoomSfx > 120) {
+    playSFX('zoom');
+    lastZoomSfx = now;
+  }
 }

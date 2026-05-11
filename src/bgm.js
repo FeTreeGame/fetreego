@@ -135,6 +135,10 @@ function buildNote(instrument, note, sampleRate = 44100) {
   return samples;
 }
 
+// channel names for readability: [pad, arp, bass, chime]
+const channelNames = ['pad', 'arp', 'bass', 'chime'];
+let activeChannels = [false, true, false, false]; // arp only
+
 function renderSong(song) {
   const [instruments, patterns, sequence, bpm = 76] = song;
   const sampleRate = 44100;
@@ -151,6 +155,7 @@ function renderSong(song) {
 
   const numChannels = patterns[0].length;
   for (let ch = 0; ch < numChannels; ch++) {
+    if (!activeChannels[ch]) { continue; }
     let offset = 0;
     for (const si of sequence) {
       const channel = patterns[si][ch];
@@ -190,8 +195,8 @@ const constellationBGM = [
     [, 0, 220, , 0.5, 2.0, 0, , , , , , , , , , , 0.25, 0.2],
     // 1: arpeggio — soft triangle, sparkle with tail
     [, 0, 440, , 0.02, 0.5, 1, , , , , , , , , , , 0.3, 0.05],
-    // 2: bass — sine, warm and round
-    [, 0, 110, , 0.2, 1.2, 0, , , , , , , , , , , 0.3, 0.1],
+    // 2: bass — sine, on-beat but with breath for reverb to catch
+    [, 0, 110, , 0.1, 0.9, 0, , , , , , , , , , , 0.3, 0.1],
     // 3: chime — harmonic sine, brief bright accent
     [, 0, 880, , 0.005, 0.4, 2, , , , , , , , , , , 0.2, 0.01],
   ],
@@ -205,7 +210,7 @@ const constellationBGM = [
       // ch1: arpeggio — pentatonic sparkle
       [1, 0.3,
         24, , 28, , 31, , 28, , 24, , 26, , 28, , 31, ,],
-      // ch2: bass — root + fifth
+      // ch2: bass — downbeat only: A, E
       [2, 0,
         0, , , , , , , , 7, , , , , , , ,],
       // ch3: chime — occasional bright accent
@@ -218,10 +223,11 @@ const constellationBGM = [
         16, , , , , , 19, , , , , , 21, , , ,],
       [1, 0.3,
         31, , 28, , 26, , 24, , 28, , 31, , 33, , 31, ,],
+      // ch2: bass — downbeat only: C#, F#
       [2, 0,
         4, , , , , , , , 9, , , , , , , ,],
       [3, -0.1,
-        , , 36, , , , , , , , , , 38, , , ,],
+        , , 36, , , , , , , , , , 36, , , ,],
     ],
     // pattern 2: constellation — peak brightness, major resolution
     [
@@ -229,8 +235,9 @@ const constellationBGM = [
         19, , , , , , 21, , , , , , 24, , , ,],
       [1, 0.3,
         33, , 36, , 33, , 31, , 28, , 31, , 33, , 36, ,],
+      // ch2: bass — downbeat only: E, A
       [2, 0,
-        7, , , , , , , , 12, , , , , , , ,],
+        7, , , , , , , , 0, , , , , , , ,],
       [3, -0.1,
         , , , , , , 40, , , , , , , , , ,],
     ],
@@ -240,6 +247,7 @@ const constellationBGM = [
         21, , , , , , 19, , , , , , 16, , , ,],
       [1, 0.3,
         28, , 26, , 24, , 21, , 24, , 26, , 28, , 26, ,],
+      // ch2: bass — downbeat only: F#, C#
       [2, 0,
         9, , , , , , , , 4, , , , , , , ,],
       [3, -0.1,
