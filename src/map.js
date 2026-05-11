@@ -1,5 +1,5 @@
 import { stamps, constellations, getConstellationBBox } from './stamps.js';
-import { MAP_W, MAP_H, GRID_SPACING, collected, camera } from './state.js';
+import { MAP_W, MAP_H, GRID_SPACING, collected, camera, focus } from './state.js';
 import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -322,6 +322,7 @@ function setBBoxGlow(entry, on, side = 'both') {
 }
 
 export function updateBBoxProximity(screenX, screenY) {
+  if (focus.constellation) return;
   const scaledW = MAP_W * camera.scale;
   const renderX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;
 
@@ -419,4 +420,49 @@ export function toggleConstellation() {
 
 export function isConstellationVisible() {
   return constellationVisible;
+}
+
+export function enterFocus(c) {
+  focus.constellation = c;
+  const ci = constellations.indexOf(c);
+  const entry = bboxRects[ci];
+  if (entry) setBBoxGlow(entry, true);
+  const focusStamps = new Set(c.stamps);
+
+  dotElements.forEach((dot, i) => {
+    dot.el.classList.toggle('focus-dimmed', !focusStamps.has(i));
+  });
+  dupDotElements.forEach((dot, i) => {
+    dot.el.classList.toggle('focus-dimmed', !focusStamps.has(i));
+  });
+
+  bboxRects.forEach((entry, i) => {
+    entry.rect.style.display = 'none';
+    entry.dupRect.style.display = 'none';
+    if (i !== ci) {
+      entry.rect.classList.add('focus-dimmed');
+      entry.dupRect.classList.add('focus-dimmed');
+    }
+  });
+
+  svg.querySelectorAll('g[data-constellation]').forEach(g => {
+    g.classList.toggle('focus-dimmed', g.dataset.constellation !== c.id);
+  });
+  dupSvg.querySelectorAll('g[data-constellation]').forEach(g => {
+    g.classList.toggle('focus-dimmed', g.dataset.constellation !== c.id);
+  });
+}
+
+export function exitFocus() {
+  const ci = constellations.indexOf(focus.constellation);
+  const entry = bboxRects[ci];
+  if (entry) setBBoxGlow(entry, false);
+  focus.constellation = null;
+  bboxRects.forEach(e => {
+    e.rect.style.display = '';
+    e.dupRect.style.display = '';
+  });
+  document.querySelectorAll('.focus-dimmed').forEach(el => {
+    el.classList.remove('focus-dimmed');
+  });
 }

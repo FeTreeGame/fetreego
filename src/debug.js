@@ -110,10 +110,9 @@ export function isDebugVisible() {
 
 function setDebugVisible(v) {
   visible = v;
-  // Debug elements
   for (const el of elements) el.style.display = v ? '' : 'none';
-  // Grid
   document.querySelectorAll('.grid-group').forEach(g => g.classList.toggle('grid-hidden', !v));
+  document.body.classList.toggle('debug-visible', v);
 }
 
 export function updateDebug() {

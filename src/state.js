@@ -40,6 +40,9 @@ export const toggles = {
 // Cinematic lock — blocks user input during constellation reveal
 export let cinematic = { active: false };
 
+// Focus mode — active constellation for stamp filling
+export const focus = { constellation: null };
+
 // Hash verification
 export async function hashAnswer(text) {
   const normalized = text.toLowerCase().trim();

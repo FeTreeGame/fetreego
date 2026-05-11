@@ -1,11 +1,11 @@
-import { camera, interaction, collected, saveCollected, cinematic } from './state.js';
+import { camera, interaction, collected, saveCollected, cinematic, focus } from './state.js';
 import { stamps, constellations } from './stamps.js';
-import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity } from './map.js';
-import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping } from './camera.js';
-import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic } from './panel.js';
+import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity, enterFocus, exitFocus } from './map.js';
+import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping, saveViewport, restoreViewport } from './camera.js';
+import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
-import { createControls } from './controls.js';
+import { createControls, showExitButton, hideExitButton } from './controls.js';
 import { playSFX } from './sound.js';
 import { initDebug, updateDebug } from './debug.js';
 
@@ -36,9 +36,10 @@ mapContainer.addEventListener('pointerdown', (e) => {
   if (e.target.closest('#panel')) return;
 
   playSFX('mouseDown');
-  interaction.isDragging = true;
   camera._dragStartX = e.clientX;
   camera._dragStartY = e.clientY;
+  if (focus.constellation) return;
+  interaction.isDragging = true;
   camera._dragStartPanX = camera.panX;
   camera._dragStartPanY = camera.panY;
   onDragStart(e);
@@ -63,7 +64,20 @@ mapContainer.addEventListener('pointerup', (e) => {
       playSFX('bboxClick');
       clearHoverGlow(bbox);
       const ci = parseInt(bbox.dataset.constellation);
-      jumpToConstellation(constellations[ci], bbox);
+      const c = constellations[ci];
+      saveViewport();
+      jumpToConstellation(c, bbox);
+      enterFocus(c);
+      showFocusPanel(app, c);
+      showExitButton(() => {
+        removeFocusPanel();
+        removePanel(true);
+        interaction.activeStamp = null;
+        updateDots(interaction.activeStamp);
+        exitFocus();
+        restoreViewport();
+        hideExitButton();
+      });
     } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#panel')) {
       interaction.activeStamp = null;
       updateDots(interaction.activeStamp);
@@ -78,7 +92,7 @@ mapContainer.addEventListener('pointerup', (e) => {
 });
 
 mapContainer.addEventListener('wheel', (e) => {
-  if (cinematic.active || isLerping()) { e.preventDefault(); return; }
+  if (cinematic.active || isLerping() || focus.constellation) { e.preventDefault(); return; }
   onWheel(e);
 }, { passive: false });
 

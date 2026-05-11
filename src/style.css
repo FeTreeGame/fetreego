@@ -101,6 +101,7 @@ body {
 #particle-toggle { left: 88px; }
 #lerp-toggle { left: 122px; }
 #bgm-toggle { left: 156px; }
+#focus-exit { left: 190px; font-size: 16px; font-weight: bold; }
 
 .grid-line {
   fill: none;
@@ -161,6 +162,12 @@ body {
 .constellation--hover-glow line {
   filter: drop-shadow(0 0 8px rgba(200, 230, 255, 0.6));
   transition: filter 0.3s;
+}
+
+.focus-dimmed {
+  opacity: 0.1 !important;
+  pointer-events: none !important;
+  transition: opacity 0.5s;
 }
 
 .constellation line {
@@ -622,4 +629,100 @@ body {
 .collection-stamp-lock {
   font-size: 16px;
   color: rgba(60, 80, 120, 0.5);
+}
+
+/* Focus panel — right side during constellation focus */
+#focus-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 35%;
+  height: 100%;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.focus-stamp-list {
+  width: 85%;
+  aspect-ratio: 3 / 4;
+  max-height: 85%;
+  background: rgba(8, 12, 24, 0.6);
+  border: 1px solid rgba(60, 80, 120, 0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 2px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  pointer-events: auto;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(100, 140, 200, 0.08);
+}
+
+.focus-stamp {
+  border: 1px solid rgba(60, 80, 120, 0.2);
+  padding: 12px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.focus-stamp:hover {
+  border-color: rgba(100, 160, 255, 0.4);
+  background: rgba(100, 160, 255, 0.03);
+}
+
+.focus-stamp--done {
+  border-color: rgba(74, 222, 128, 0.2);
+}
+
+.focus-stamp--done:hover {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(74, 222, 128, 0.03);
+}
+
+.focus-stamp-image {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid rgba(60, 80, 120, 0.3);
+}
+
+.focus-stamp-clue {
+  font-size: 12px;
+  color: #8b9dc3;
+  font-style: italic;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.focus-stamp-mark {
+  font-size: 14px;
+  color: #4ade80;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+}
+
+.focus-stamp-date {
+  font-size: 10px;
+  color: rgba(100, 140, 200, 0.4);
+  white-space: nowrap;
+}
+
+.debug-visible #focus-panel {
+  outline: 2px dashed rgba(255, 80, 80, 0.4);
+  outline-offset: -2px;
+}
+
+.debug-visible .focus-stamp-list {
+  outline: 2px dashed rgba(78, 205, 196, 0.4);
+  outline-offset: -2px;
 }

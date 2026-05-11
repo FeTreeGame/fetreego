@@ -9,14 +9,14 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 | File | Role |
 |------|------|
 | `src/main.js` | Composition layer — imports, event binding, init |
-| `src/state.js` | Shared state — camera, interaction, toggles, collected map, hashAnswer |
+| `src/state.js` | Shared state — camera, interaction, toggles, collected map, focus, hashAnswer |
 | `src/map.js` | Map creation, dot rendering, constellation build, transform |
-| `src/camera.js` | Viewport control — drag inertia, lerp jump, zoom |
-| `src/panel.js` | Stamp panel — clue, answer input, cinematic reveal |
+| `src/camera.js` | Viewport control — drag inertia, lerp jump, zoom, alignment presets, viewport save/restore |
+| `src/panel.js` | Stamp panel — clue, answer input, cinematic reveal, focus panel |
 | `src/collection.js` | Handbook overlay — constellation list, stamp detail drill-down |
 | `src/stamps.js` | Stamp/constellation data definitions + `getConstellationBBox()` utility |
 | `src/particles.js` | Mouse particle canvas overlay |
-| `src/controls.js` | Toggle buttons (debug, constellation art, particles, lerp, BGM) |
+| `src/controls.js` | Toggle buttons (debug, constellation art, particles, lerp, BGM) + focus exit button |
 | `src/sound.js` | SFX engine — registry-based, supports procedural + file assets |
 | `src/bgm.js` | BGM engine — procedural ZzFXM-style renderer + reverb + ping-pong delay |
 | `src/debug.js` | Debug overlays — grid, wrap boundary, bbox outlines, center uniqueness; toggled via # button |
@@ -41,8 +41,11 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Particles**: Swap-and-pop compaction, early return when empty
 - **Click vs drag**: pointerdown records target, pointerup checks Manhattan distance ≤10px
 - **Zoom**: Viewport-center based (not focal-point), minScale = viewportWidth / MAP_W, wheel max scale = 2
-- **Debug toggle**: `#` button controls grid + bbox outlines + center points + proximity circumscribed circles + wrap boundary as a single group; SVG `overflow: visible` for border-crossing circles
-- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection
+- **Focus mode**: bbox click enters focus — `focus.constellation` set, other elements fade out (`focus-dimmed`), drag/wheel disabled, viewport saved+restored on exit; X button (controls.js) exits focus; focus panel (right 35%) shows stamp list for active constellation
+- **Viewport alignment**: Region-based presets in `ALIGN` table (`center`, `leftFit`); `leftFit` reserves right 35% for focus panel; scale fits bbox within available region
+- **Viewport save/restore**: `saveViewport` stores map-space anchor coordinate; `restoreViewport` uses circular distance for nearest-copy lerp
+- **Debug toggle**: `#` button controls grid + bbox outlines + center points + proximity circumscribed circles + wrap boundary + focus panel bounds as a single group; SVG `overflow: visible` for border-crossing circles; `debug-visible` class on body for HTML element debug outlines
+- **Jump**: Shortest-path wrap — circular distance in map space, left-biased tiebreaker; bbox click uses getBoundingClientRect for copy detection (must run before enterFocus hides bbox)
 - **Transform callbacks**: `onTransform(cb)` registers per-frame hooks (used by debug)
 - **SFX**: Registry pattern — `playSFX(key)` single interface, all sine-based; bbox hover silent, bbox click G6→C7 two-tone (panelOpen style); mouseDown/mouseUp on empty space + bbox (not stamp/panel); panel reopen (stamp switch) skips panelClose SFX
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination

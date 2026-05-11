@@ -25,43 +25,93 @@ function ease(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+// --- Viewport alignment presets ---
+// region: viewport fraction available for bbox fit (left, top, width, height)
+// anchor sits at center of region
+const ALIGN = {
+  center:    { left: 0, top: 0, width: 1, height: 1 },
+  leftFit:   { left: 0, top: 0, width: 0.65, height: 1 },
+};
+
+let currentAlign = 'leftFit';
+
+export function setAlign(name) {
+  if (ALIGN[name]) currentAlign = name;
+}
+
+export function getAlign() {
+  return currentAlign;
+}
+
 export function jumpToConstellation(c, clickedBBox, cinematic) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const letterboxH = cinematic ? vh * 0.12 : 0;
   const effectiveVh = vh - letterboxH * 2;
   const bb = getConstellationBBox(c);
+  const region = ALIGN[currentAlign];
+  const regionW = vw * region.width;
+  const regionH = effectiveVh * region.height;
+  const ax = vw * region.left + regionW / 2;
+  const ay = vh * region.top + (effectiveVh * region.height) / 2 + letterboxH;
 
   const targetScale = Math.max(getMinScale(), Math.min(
-    vw / bb.w,
-    effectiveVh / bb.h,
+    regionW / bb.w,
+    regionH / bb.h,
     3
   ));
   const cx = bb.cx;
   const cy = bb.cy;
-  const targetY = vh / 2 - cy * targetScale;
+  const targetY = ay - cy * targetScale;
 
   let targetX;
   if (clickedBBox) {
-    // Use the actual screen position of the clicked bbox to determine which copy
     const rect = clickedBBox.getBoundingClientRect();
     const bboxMapX = (rect.left + rect.width / 2 - camera.panX) / camera.scale;
-    // bboxMapX tells us which wrap copy was clicked (may be > MAP_W for dup)
-    // Round to nearest copy of cx
     const offset = Math.round((bboxMapX - cx) / MAP_W) * MAP_W;
-    targetX = vw / 2 - (cx + offset) * targetScale;
+    targetX = ax - (cx + offset) * targetScale;
   } else {
-    // Auto: single deterministic target via circular distance.
-    // Tiebreaker: left (primary) wins when equidistant.
-    const viewCenterMapX = (vw / 2 - camera.panX) / camera.scale;
+    const viewCenterMapX = (ax - camera.panX) / camera.scale;
     let dx = cx - viewCenterMapX;
-    // Normalize to [-MAP_W/2, MAP_W/2) — left-biased tiebreaker
     while (dx >= MAP_W / 2) dx -= MAP_W;
     while (dx < -MAP_W / 2) dx += MAP_W;
     const targetMapX = viewCenterMapX + dx;
-    targetX = vw / 2 - targetMapX * targetScale;
+    targetX = ax - targetMapX * targetScale;
   }
 
+  lerpTo(targetX, targetY, targetScale);
+}
+
+let savedViewport = null;
+
+export function saveViewport() {
+  const vw = window.innerWidth;
+  const region = ALIGN[currentAlign];
+  const ax = vw * region.left + vw * region.width / 2;
+  const mapX = (ax - camera.panX) / camera.scale;
+  savedViewport = { mapX, panY: camera.panY, scale: camera.scale };
+}
+
+export function restoreViewport() {
+  if (!savedViewport) return;
+  const { mapX: savedMapX, panY: targetY, scale: targetScale } = savedViewport;
+  savedViewport = null;
+
+  const vw = window.innerWidth;
+  const region = ALIGN[currentAlign];
+  const ax = vw * region.left + vw * region.width / 2;
+
+  const currentMapX = (ax - camera.panX) / camera.scale;
+  let dx = savedMapX - currentMapX;
+  while (dx >= MAP_W / 2) dx -= MAP_W;
+  while (dx < -MAP_W / 2) dx += MAP_W;
+  const targetMapX = currentMapX + dx;
+  const targetX = ax - targetMapX * targetScale;
+
+  lerpTo(targetX, targetY, targetScale);
+}
+
+function lerpTo(targetX, targetY, targetScale) {
   if (!toggles.lerp) {
     camera.panX = targetX;
     camera.panY = targetY;
