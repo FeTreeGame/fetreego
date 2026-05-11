@@ -18,7 +18,8 @@ export function updateCount() {
 }
 
 export function showPanel(container) {
-  removePanel();
+  const wasOpen = !!panelEl;
+  removePanel(wasOpen);
   if (interaction.activeStamp === null) return;
   playSFX('panelOpen');
 
@@ -113,9 +114,9 @@ export function showPanel(container) {
   container.appendChild(panelEl);
 }
 
-export function removePanel() {
+export function removePanel(silent = false) {
   if (panelEl) {
-    playSFX('panelClose');
+    if (!silent) playSFX('panelClose');
     panelEl.remove();
     panelEl = null;
   }

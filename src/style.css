@@ -142,7 +142,7 @@ body {
 
 .stamp-dot:hover + .stamp-dot-visual {
   transform: scale(1.8);
-  filter: drop-shadow(0 0 8px rgba(100, 200, 255, 0.6));
+  filter: drop-shadow(0 0 12px rgba(255, 240, 140, 0.8)) drop-shadow(0 0 4px rgba(255, 220, 80, 0.6));
 }
 
 .stamp-dot--done {

@@ -67,120 +67,76 @@ const registry = {
     play: () => playTone(2637, 0.03, 'sine', 0.08),
   },
 
-  // constellation bbox hover — bell chime with reverb, cycling pitch
-  bboxHover: (() => {
-    const scale = [2093, 2349, 2637, 2794, 3136, 3520, 3951, 4186];
+  // constellation bbox hover/click — shared cycling pitch with reverb
+  ...(() => {
+    const scale = [1568];
     let idx = 0;
+    let lastFreq = scale[0];
+
+    function playChime(volume, duration, wetVal, dryVal) {
+      const c = getCtx();
+      const t = c.currentTime;
+
+      const osc = c.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = lastFreq;
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(volume, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+      const convolver = c.createConvolver();
+      const rate = c.sampleRate;
+      const len = rate * duration;
+      const buf = c.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        }
+      }
+      convolver.buffer = buf;
+
+      const wet = c.createGain();
+      wet.gain.value = wetVal;
+      const dry = c.createGain();
+      dry.gain.value = dryVal;
+
+      const mix = c.createGain();
+      mix.gain.value = 1;
+
+      osc.connect(gain);
+      gain.connect(dry);
+      gain.connect(convolver);
+      convolver.connect(wet);
+      dry.connect(mix);
+      wet.connect(mix);
+      mix.connect(c.destination);
+
+      osc.start(t);
+      osc.stop(t + duration);
+    }
+
     return {
-    type: 'procedural',
-    play: () => {
-      const freq = scale[idx];
-      idx = (idx + 1) % scale.length;
-      const c = getCtx();
-      const t = c.currentTime;
-
-      const osc = c.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-
-      const gain = c.createGain();
-      gain.gain.setValueAtTime(0.18, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
-
-      const convolver = c.createConvolver();
-      const rate = c.sampleRate;
-      const len = rate * 1.5;
-      const buf = c.createBuffer(2, len, rate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-        }
-      }
-      convolver.buffer = buf;
-
-      const wet = c.createGain();
-      wet.gain.value = 0.4;
-      const dry = c.createGain();
-      dry.gain.value = 0.6;
-
-      const mix = c.createGain();
-      mix.gain.value = 1;
-
-      osc.connect(gain);
-      gain.connect(dry);
-      gain.connect(convolver);
-      convolver.connect(wet);
-      dry.connect(mix);
-      wet.connect(mix);
-      mix.connect(c.destination);
-
-      osc.start(t);
-      osc.stop(t + 1.5);
-    },
-  };
+      bboxHover: {
+        type: 'procedural',
+        play: () => {
+          lastFreq = scale[idx];
+          idx = (idx + 1) % scale.length;
+          playChime(0.12, 1.0, 0.35, 0.65);
+        },
+      },
+      bboxClick: {
+        type: 'procedural',
+        play: () => {
+          const saved = lastFreq;
+          lastFreq = 2093;
+          playChime(0.20, 1.2, 0.45, 0.55);
+          lastFreq = saved;
+        },
+      },
+    };
   })(),
-
-  // constellation bbox click — descending chime with reverb
-  bboxClick: {
-    type: 'procedural',
-    play: () => {
-      const c = getCtx();
-      const t = c.currentTime;
-
-      const osc = c.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = 2093;
-
-      const osc2 = c.createOscillator();
-      osc2.type = 'sine';
-      osc2.frequency.value = 3136;
-
-      const gain = c.createGain();
-      gain.gain.setValueAtTime(0.20, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-
-      const gain2 = c.createGain();
-      gain2.gain.setValueAtTime(0.10, t);
-      gain2.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
-
-      const convolver = c.createConvolver();
-      const rate = c.sampleRate;
-      const len = rate * 1.2;
-      const buf = c.createBuffer(2, len, rate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-        }
-      }
-      convolver.buffer = buf;
-
-      const wet = c.createGain();
-      wet.gain.value = 0.45;
-      const dry = c.createGain();
-      dry.gain.value = 0.55;
-
-      const mix = c.createGain();
-      mix.gain.value = 1;
-
-      osc.connect(gain);
-      osc2.connect(gain2);
-      gain.connect(dry);
-      gain2.connect(dry);
-      gain.connect(convolver);
-      gain2.connect(convolver);
-      convolver.connect(wet);
-      dry.connect(mix);
-      wet.connect(mix);
-      mix.connect(c.destination);
-
-      osc.start(t);
-      osc.stop(t + 1.2);
-      osc2.start(t);
-      osc2.stop(t + 1.0);
-    },
-  },
 
   // panel open/close
   panelOpen: {

@@ -6,6 +6,7 @@ const svgNS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#ff6b6b', '#4ecdc4', '#ffe66d'];
 
 let centers = [];
+let proximityCircles = [];
 let elements = [];
 let visible = false;
 let initialized = false;
@@ -74,6 +75,26 @@ export function initDebug() {
 
     centers.push({ primary: center, dup: centerDup, mapX: centerX });
     elements.push(center, centerDup);
+
+    const bboxRadius = Math.sqrt((w / 2) ** 2 + (h / 2) ** 2);
+
+    const proxCircle = document.createElementNS(svgNS, 'circle');
+    proxCircle.setAttribute('cx', centerX);
+    proxCircle.setAttribute('cy', centerY);
+    proxCircle.setAttribute('r', bboxRadius * 1.3);
+    proxCircle.setAttribute('fill', 'none');
+    proxCircle.setAttribute('stroke', color);
+    proxCircle.setAttribute('stroke-width', '1');
+    proxCircle.setAttribute('stroke-dasharray', '6 4');
+    proxCircle.setAttribute('opacity', '0.4');
+    proxCircle.style.pointerEvents = 'none';
+    svg.appendChild(proxCircle);
+
+    const proxDup = proxCircle.cloneNode();
+    dupSvg.appendChild(proxDup);
+
+    proximityCircles.push({ primary: proxCircle, dup: proxDup, mapX: centerX, mapY: centerY, bboxRadius });
+    elements.push(proxCircle, proxDup);
   });
 
   initialized = true;
@@ -103,36 +124,40 @@ export function updateDebug() {
   const vw = window.innerWidth;
   const renderX = ((camera.panX % scaledW) + scaledW) % scaledW - scaledW;
 
-  for (const dc of centers) {
-    const primaryScreenX = renderX + dc.mapX * camera.scale;
+  function showUnique(item) {
+    const primaryScreenX = renderX + item.mapX * camera.scale;
     const dupScreenX = primaryScreenX + scaledW;
     const primaryInView = primaryScreenX >= 0 && primaryScreenX <= vw;
     const dupInView = dupScreenX >= 0 && dupScreenX <= vw;
 
     if (primaryInView && dupInView) {
       if (primaryScreenX <= dupScreenX) {
-        dc.primary.style.display = '';
-        dc.dup.style.display = 'none';
+        item.primary.style.display = '';
+        item.dup.style.display = 'none';
       } else {
-        dc.primary.style.display = 'none';
-        dc.dup.style.display = '';
+        item.primary.style.display = 'none';
+        item.dup.style.display = '';
       }
     } else if (primaryInView) {
-      dc.primary.style.display = '';
-      dc.dup.style.display = 'none';
+      item.primary.style.display = '';
+      item.dup.style.display = 'none';
     } else if (dupInView) {
-      dc.primary.style.display = 'none';
-      dc.dup.style.display = '';
+      item.primary.style.display = 'none';
+      item.dup.style.display = '';
     } else {
       const primaryDist = Math.min(Math.abs(primaryScreenX), Math.abs(primaryScreenX - vw));
       const dupDist = Math.min(Math.abs(dupScreenX), Math.abs(dupScreenX - vw));
       if (primaryDist <= dupDist) {
-        dc.primary.style.display = '';
-        dc.dup.style.display = 'none';
+        item.primary.style.display = '';
+        item.dup.style.display = 'none';
       } else {
-        dc.primary.style.display = 'none';
-        dc.dup.style.display = '';
+        item.primary.style.display = 'none';
+        item.dup.style.display = '';
       }
     }
   }
+
+  for (const dc of centers) showUnique(dc);
+
+  for (const pc of proximityCircles) showUnique(pc);
 }

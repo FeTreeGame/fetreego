@@ -26,11 +26,20 @@
 - [ ] 파티클 테마 시스템
 - [ ] 서버사이드 검증 (Supabase)
 - [ ] 모험 일지 — FeTreeOS 연동
-- [ ] 바운딩 박스 상호작용 확장 (진입/퇴장 모드)
+- [x] 바운딩 박스 상호작용 확장 (진입/퇴장 모드)
+  - [x] 근접 감지 브로드페이즈 (bbox 외접원 × 1.3)
+  - [x] point-in-rect 기반 hover 판정 (mouseenter 대체, dot 재트리거 방지)
+  - [x] 호버 시 stamp glow + line glow + 리버브 SFX
+  - [x] 경계 걸침 시 마우스 있는 쪽만 glow
+  - [x] 클릭 시 glow lock (재진입 전까지)
+  - [ ] bbox hover SFX debounce (stamp hover 후)
+  - [ ] line-based hover detection 검토 (bbox 대신 라인 감지, 정확도 논의 필요)
 - [ ] 사운드 디자인
-  - [x] 칩튠 효과음 (Web Audio API) — collect, wrong, constellation, click, hover, toggle, panelOpen/Close, collectionOpen/Close, zoom
+  - [x] 칩튠 효과음 (Web Audio API) — collect, wrong, constellation, click, hover, toggle, panelOpen/Close, collectionOpen/Close, zoom, bboxHover, bboxClick
   - [x] 배경음악: interactive-plains 사운드 부문 조사 후 별자리 테마 BGM 제작·등록
   - [x] 효과음 재사용성 고려 설계 — 레지스트리 패턴 (playSFX/registerSFX), 파일 에셋 교체 지원
+  - [x] bbox hover/click SFX — 공유 IIFE + 순환 배열 구조 (현재 G6 고정, 확장 가능), convolver reverb
+  - [x] 패널 전환 시 panelClose SFX 생략 (열려있는 상태에서 다른 스탬프 클릭)
   - [ ] BGM 레이어링: 별자리 완성 수에 따라 채널 점진 추가 (arp → +pad → +chime → +bass)
   - [ ] 직접 녹음 사운드 테마 추가 (효과음 + 배경음악 모두)
 - [ ] 유저 커스텀 별자리 — 그림(아트워크) 지원
