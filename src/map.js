@@ -1,5 +1,5 @@
 import { stamps, constellations, getConstellationBBox } from './stamps.js';
-import { MAP_W, MAP_H, GRID_SPACING, collected, camera, focus } from './state.js';
+import { MAP_W, MAP_H, GRID_SPACING, collected, camera, focus, interaction } from './state.js';
 import { playSFX } from './sound.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -171,7 +171,7 @@ export function createMap(container) {
       hit.setAttribute('fill', 'transparent');
       hit.setAttribute('class', 'stamp-dot');
       hit.setAttribute('data-index', i);
-      hit.addEventListener('mouseenter', () => playSFX('hover'));
+      hit.addEventListener('mouseenter', () => { if (focus.constellation) playSFX('hover'); });
       targetSvg.appendChild(hit);
 
       const star = document.createElementNS(svgNS, 'path');
@@ -209,6 +209,60 @@ export function updateDots(activeStamp) {
     dot.el.setAttribute('stroke', 'none');
     dot.el.setAttribute('class', `stamp-dot-visual${done ? ' stamp-dot--done' : ''}`);
   });
+}
+
+let selectedDot = null;
+let hoveredDot = null;
+
+export function selectStamp(index, bounce = false) {
+  deselectStamp();
+  const dot = dotElements[index];
+  const dup = dupDotElements[index];
+  if (dot) {
+    dot.el.classList.add('stamp-selected');
+    if (bounce) {
+      dot.el.classList.add('stamp-selected-bounce');
+      dot.el.addEventListener('animationend', () => dot.el.classList.remove('stamp-selected-bounce'), { once: true });
+    }
+  }
+  if (dup) {
+    dup.el.classList.add('stamp-selected');
+    if (bounce) {
+      dup.el.classList.add('stamp-selected-bounce');
+      dup.el.addEventListener('animationend', () => dup.el.classList.remove('stamp-selected-bounce'), { once: true });
+    }
+  }
+  selectedDot = index;
+}
+
+export function deselectStamp() {
+  if (selectedDot !== null) {
+    const dot = dotElements[selectedDot];
+    const dup = dupDotElements[selectedDot];
+    if (dot) dot.el.classList.remove('stamp-selected', 'stamp-selected-bounce');
+    if (dup) dup.el.classList.remove('stamp-selected', 'stamp-selected-bounce');
+    selectedDot = null;
+  }
+}
+
+export function hoverStamp(index) {
+  unhoverStamp();
+  if (index === selectedDot) return;
+  const dot = dotElements[index];
+  const dup = dupDotElements[index];
+  if (dot) dot.el.classList.add('stamp-selected');
+  if (dup) dup.el.classList.add('stamp-selected');
+  hoveredDot = index;
+}
+
+export function unhoverStamp() {
+  if (hoveredDot !== null && hoveredDot !== selectedDot) {
+    const dot = dotElements[hoveredDot];
+    const dup = dupDotElements[hoveredDot];
+    if (dot) dot.el.classList.remove('stamp-selected');
+    if (dup) dup.el.classList.remove('stamp-selected');
+  }
+  hoveredDot = null;
 }
 
 export function buildConstellation(c, animate = true) {
@@ -424,16 +478,25 @@ export function isConstellationVisible() {
 
 export function enterFocus(c) {
   focus.constellation = c;
+  document.body.classList.add('focus-active');
   const ci = constellations.indexOf(c);
-  const entry = bboxRects[ci];
-  if (entry) setBBoxGlow(entry, true);
   const focusStamps = new Set(c.stamps);
 
   dotElements.forEach((dot, i) => {
-    dot.el.classList.toggle('focus-dimmed', !focusStamps.has(i));
+    if (focusStamps.has(i)) {
+      dot.el.classList.add('stamp-enter-bounce');
+      dot.el.addEventListener('animationend', () => dot.el.classList.remove('stamp-enter-bounce'), { once: true });
+    } else {
+      dot.el.classList.add('focus-dimmed');
+    }
   });
   dupDotElements.forEach((dot, i) => {
-    dot.el.classList.toggle('focus-dimmed', !focusStamps.has(i));
+    if (focusStamps.has(i)) {
+      dot.el.classList.add('stamp-enter-bounce');
+      dot.el.addEventListener('animationend', () => dot.el.classList.remove('stamp-enter-bounce'), { once: true });
+    } else {
+      dot.el.classList.add('focus-dimmed');
+    }
   });
 
   bboxRects.forEach((entry, i) => {
@@ -446,23 +509,28 @@ export function enterFocus(c) {
   });
 
   svg.querySelectorAll('g[data-constellation]').forEach(g => {
-    g.classList.toggle('focus-dimmed', g.dataset.constellation !== c.id);
+    const match = g.dataset.constellation === c.id;
+    g.classList.toggle('focus-dimmed', !match);
+    if (match) g.classList.add('constellation--hover-glow');
   });
   dupSvg.querySelectorAll('g[data-constellation]').forEach(g => {
-    g.classList.toggle('focus-dimmed', g.dataset.constellation !== c.id);
+    const match = g.dataset.constellation === c.id;
+    g.classList.toggle('focus-dimmed', !match);
+    if (match) g.classList.add('constellation--hover-glow');
   });
 }
 
 export function exitFocus() {
-  const ci = constellations.indexOf(focus.constellation);
-  const entry = bboxRects[ci];
-  if (entry) setBBoxGlow(entry, false);
   focus.constellation = null;
+  document.body.classList.remove('focus-active');
   bboxRects.forEach(e => {
     e.rect.style.display = '';
     e.dupRect.style.display = '';
   });
   document.querySelectorAll('.focus-dimmed').forEach(el => {
     el.classList.remove('focus-dimmed');
+  });
+  document.querySelectorAll('.constellation--hover-glow').forEach(el => {
+    el.classList.remove('constellation--hover-glow');
   });
 }

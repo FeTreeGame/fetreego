@@ -1,8 +1,8 @@
 import { camera, interaction, collected, saveCollected, cinematic, focus } from './state.js';
 import { stamps, constellations } from './stamps.js';
-import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity, enterFocus, exitFocus } from './map.js';
+import { createMap, mapContainer, updateDots, applyTransform, checkConstellation, restoreConstellations, onTransform, clearHoverGlow, updateBBoxProximity, enterFocus, exitFocus, selectStamp, deselectStamp } from './map.js';
 import { onDragStart, onDragMove, onDragEnd, onWheel, jumpToConstellation, isLerping, saveViewport, restoreViewport } from './camera.js';
-import { createCounter, updateCount, showPanel, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel, showFocusHint } from './panel.js';
+import { createCounter, updateCount, removePanel, playConstellationCinematic, showFocusPanel, removeFocusPanel, showFocusHint } from './panel.js';
 import { createCollection } from './collection.js';
 import { createParticles } from './particles.js';
 import { createControls, showExitButton, hideExitButton } from './controls.js';
@@ -28,13 +28,11 @@ mapContainer.addEventListener('pointerdown', (e) => {
   pointerDownTarget = e.target;
   const dot = e.target.closest('.stamp-dot');
   if (dot) {
+    if (!focus.constellation) return;
     interaction.activeStamp = parseInt(dot.dataset.index);
     updateDots(interaction.activeStamp);
-    if (focus.constellation) {
-      showFocusHint(interaction.activeStamp);
-    } else {
-      showPanel(app);
-    }
+    selectStamp(interaction.activeStamp, true);
+    showFocusHint(interaction.activeStamp);
     return;
   }
   if (e.target.closest('#panel')) return;
@@ -78,13 +76,15 @@ mapContainer.addEventListener('pointerup', (e) => {
         removePanel(true);
         interaction.activeStamp = null;
         updateDots(interaction.activeStamp);
+        deselectStamp();
         exitFocus();
         restoreViewport();
         hideExitButton();
       });
-    } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#panel')) {
+    } else if (!pointerDownTarget.closest('.stamp-dot') && !pointerDownTarget.closest('#focus-panel')) {
       interaction.activeStamp = null;
       updateDots(interaction.activeStamp);
+      deselectStamp();
       removePanel();
     }
   }

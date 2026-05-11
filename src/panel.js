@@ -1,6 +1,6 @@
 import { stamps } from './stamps.js';
 import { collected, saveCollected, hashAnswer, interaction, cinematic, focus } from './state.js';
-import { updateDots, checkConstellation, buildConstellation } from './map.js';
+import { updateDots, checkConstellation, buildConstellation, selectStamp, hoverStamp, unhoverStamp } from './map.js';
 import { jumpToConstellation } from './camera.js';
 import { playSFX } from './sound.js';
 
@@ -165,12 +165,10 @@ export function playConstellationCinematic(c, container) {
 }
 
 let focusHintEl = null;
-let focusContainer = null;
 let focusConstellation = null;
 
 export function showFocusPanel(container, c) {
   removeFocusPanel();
-  focusContainer = container;
   focusConstellation = c;
 
   focusPanelEl = document.createElement('div');
@@ -202,6 +200,7 @@ function buildFocusStampList(stampList, c) {
 
     const item = document.createElement('div');
     item.className = 'focus-stamp' + (done ? ' focus-stamp--done' : '') + (active ? ' focus-stamp--active' : '');
+    item.dataset.stampIndex = si;
 
     if (s.image) {
       const img = document.createElement('img');
@@ -223,11 +222,19 @@ function buildFocusStampList(stampList, c) {
       item.appendChild(mark);
     }
 
+    item.addEventListener('mouseenter', () => {
+      hoverStamp(si);
+      playSFX('hover');
+    });
+    item.addEventListener('mouseleave', () => {
+      unhoverStamp();
+    });
+
     item.addEventListener('click', () => {
       interaction.activeStamp = si;
       updateDots(interaction.activeStamp);
+      selectStamp(si, true);
       showFocusHint(si);
-      refreshFocusStampList();
     });
 
     stampList.appendChild(item);
@@ -240,10 +247,19 @@ function refreshFocusStampList() {
   if (stampList) buildFocusStampList(stampList, focusConstellation);
 }
 
+function updateFocusActiveClass() {
+  if (!focusPanelEl) return;
+  focusPanelEl.querySelectorAll('.focus-stamp').forEach(el => {
+    const si = parseInt(el.dataset.stampIndex);
+    el.classList.toggle('focus-stamp--active', interaction.activeStamp === si);
+  });
+}
+
 export function showFocusHint(si) {
   if (!focusHintEl) return;
+  playSFX('panelOpen');
   focusHintEl.innerHTML = '';
-  refreshFocusStampList();
+  updateFocusActiveClass();
 
   const s = stamps[si];
   const done = collected.has(s.id);
@@ -331,7 +347,6 @@ export function removeFocusPanel() {
     focusPanelEl.remove();
     focusPanelEl = null;
     focusHintEl = null;
-    focusContainer = null;
     focusConstellation = null;
   }
 }
