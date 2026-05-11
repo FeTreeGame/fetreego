@@ -1,7 +1,19 @@
 import { stamps } from './stamps.js';
-import { camera, toggles } from './state.js';
+import { camera, toggles, MAP_W } from './state.js';
 import { applyTransform, normalizePanX } from './map.js';
 import { playSFX } from './sound.js';
+
+function getMinScale() {
+  return window.innerWidth / MAP_W;
+}
+
+window.addEventListener('resize', () => {
+  const min = getMinScale();
+  if (camera.scale < min) {
+    camera.scale = min;
+    applyTransform();
+  }
+});
 
 let lerpAnim = null;
 
@@ -23,21 +35,33 @@ export function jumpToConstellation(c) {
   const bw = (maxX - minX) || 1;
   const bh = (maxY - minY) || 1;
 
-  const targetScale = Math.min(
+  const targetScale = Math.max(getMinScale(), Math.min(
     (vw - padding * 2) / bw,
     (vh - padding * 2) / bh,
     3
-  );
+  ));
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
-  const targetX = vw / 2 - cx * targetScale;
   const targetY = vh / 2 - cy * targetScale;
+
+  // Determine which wrap copy the viewport is currently closest to.
+  // Work in map-coordinate space (divide out scale) to avoid cross-scale confusion.
+  const currentMapX = (vw / 2 - camera.panX) / camera.scale; // map x at screen center now
+  // Normalize currentMapX into [0, MAP_W)
+  const normCurrent = ((currentMapX % MAP_W) + MAP_W) % MAP_W;
+  // Signed shortest distance in map space from normCurrent to cx
+  let dx = cx - normCurrent;
+  if (dx > MAP_W / 2) dx -= MAP_W;
+  if (dx < -MAP_W / 2) dx += MAP_W;
+  // Target: place (normCurrent + dx) at screen center with targetScale
+  const targetX = vw / 2 - (normCurrent + dx) * targetScale;
 
   if (!toggles.lerp) {
     camera.panX = targetX;
     camera.panY = targetY;
     camera.scale = targetScale;
     applyTransform();
+    normalizePanX();
     return;
   }
 
@@ -59,6 +83,7 @@ export function jumpToConstellation(c) {
       lerpAnim = requestAnimationFrame(step);
     } else {
       lerpAnim = null;
+      normalizePanX();
     }
   }
 
@@ -125,7 +150,7 @@ export function onWheel(e) {
   const cy = vh / 2;
 
   const prevScale = camera.scale;
-  camera.scale = Math.max(0.5, Math.min(3, camera.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
+  camera.scale = Math.max(getMinScale(), Math.min(3, camera.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
 
   camera.panX = cx - (cx - camera.panX) * (camera.scale / prevScale);
   camera.panY = cy - (cy - camera.panY) * (camera.scale / prevScale);

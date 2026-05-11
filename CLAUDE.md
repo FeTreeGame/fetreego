@@ -35,7 +35,8 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **Grid**: Single `<path>` element (not individual lines) for DOM efficiency
 - **Particles**: Swap-and-pop compaction, early return when empty
 - **Click vs drag**: pointerdown records target, pointerup checks Manhattan distance ≤10px
-- **Zoom**: Viewport-center based (not focal-point)
+- **Zoom**: Viewport-center based (not focal-point), minScale = viewportWidth / MAP_W (dup never fully visible)
+- **Jump**: Shortest-path wrap — computes map-space dx from viewport center to target, wraps via ±MAP_W/2 threshold
 - **SFX**: Registry pattern — `playSFX(key)` single interface, `registerSFX(key, entry)` for runtime swap (procedural → file asset)
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination
 - **BGM channels**: `activeChannels` array controls which layers render (pad/arp/bass/chime)

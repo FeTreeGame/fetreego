@@ -116,6 +116,22 @@ export function createMap(container) {
 
   dotElements = createDots(svg);
   dupDotElements = createDots(mapLayerDup.querySelector('svg'));
+
+  // Wrap boundary indicator
+  const boundary = document.createElementNS(svgNS, 'line');
+  boundary.setAttribute('x1', MAP_W);
+  boundary.setAttribute('y1', 0);
+  boundary.setAttribute('x2', MAP_W);
+  boundary.setAttribute('y2', MAP_H);
+  boundary.setAttribute('stroke', 'rgba(255, 80, 80, 0.4)');
+  boundary.setAttribute('stroke-width', '2');
+  boundary.setAttribute('stroke-dasharray', '12 8');
+  svg.appendChild(boundary);
+
+  const boundaryDup = boundary.cloneNode();
+  boundaryDup.setAttribute('x1', 0);
+  boundaryDup.setAttribute('x2', 0);
+  mapLayerDup.querySelector('svg').appendChild(boundaryDup);
 }
 
 export function updateDots(activeStamp) {
