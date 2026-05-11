@@ -179,7 +179,7 @@ export function createMap(container) {
   }
 
   dotElements = createDots(svg);
-  dupDotElements = createDots(mapLayerDup.querySelector('svg'));
+  dupDotElements = createDots(dupSvg);
 }
 
 export function updateDots(activeStamp) {
@@ -243,8 +243,7 @@ export function buildConstellation(c, animate = true) {
       art.classList.add('constellation-art--breathing');
     } else {
       art.addEventListener('animationend', () => {
-        art.classList.remove('constellation-art');
-        art.classList.add('constellation-art', 'constellation-art--breathing');
+        art.classList.add('constellation-art--breathing');
       }, { once: true });
     }
     g.appendChild(art);

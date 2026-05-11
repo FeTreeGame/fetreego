@@ -1,9 +1,3 @@
-/**
- * SFX Engine — registry-based sound system
- * Supports procedural (Web Audio) and file-based assets.
- * All callsites use playSFX(key) — swap implementations without changing consumers.
- */
-
 let ctx = null;
 
 function getCtx() {
@@ -155,9 +149,3 @@ export function playSFX(key) {
 export function registerSFX(key, entry) {
   registry[key] = entry;
 }
-
-// --- Legacy named exports (backward compat during transition) ---
-export function sfxCollect() { playSFX('collect'); }
-export function sfxWrong() { playSFX('wrong'); }
-export function sfxConstellation() { playSFX('constellation'); }
-export function sfxClick() { playSFX('click'); }
