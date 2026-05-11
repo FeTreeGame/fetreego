@@ -134,10 +134,9 @@ export function playConstellationCinematic(c, container) {
   container.appendChild(topBar);
   container.appendChild(bottomBar);
 
-  requestAnimationFrame(() => {
-    topBar.classList.add('letterbox--in');
-    bottomBar.classList.add('letterbox--in');
-  });
+  topBar.offsetHeight;
+  topBar.classList.add('letterbox--in');
+  bottomBar.classList.add('letterbox--in');
   jumpToConstellation(c, null, true);
 
   // Phase 2: draw constellation after alignment completes (800ms lerp)

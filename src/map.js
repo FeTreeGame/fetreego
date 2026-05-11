@@ -159,8 +159,7 @@ export function createMap(container) {
     const dupRect = rect.cloneNode();
     dupSvg.appendChild(dupRect);
 
-    const bboxRadius = Math.sqrt((bb.w / 2) ** 2 + (bb.h / 2) ** 2);
-    bboxRects.push({ rect, dupRect, x: bb.x, y: bb.y, w: bb.w, h: bb.h, bboxRadius, constellation: c, inside: false });
+    bboxRects.push({ rect, dupRect, x: bb.x, y: bb.y, w: bb.w, h: bb.h, bboxRadius: bb.radius, constellation: c, inside: false, glowGroups: null, glowDupGroups: null });
   });
 
   function createDots(targetSvg) {
@@ -316,10 +315,10 @@ function setBBoxGlow(entry, on, side = 'both') {
     if (doPrimary) dotElements[si]?.el.classList.toggle('stamp-dot--hover-glow', on);
     if (doDup) dupDotElements[si]?.el.classList.toggle('stamp-dot--hover-glow', on);
   });
-  const groups = svg.querySelectorAll(`g[data-constellation="${c.id}"]`);
-  const dupGroups = mapLayerDup.querySelectorAll(`g[data-constellation="${c.id}"]`);
-  if (doPrimary) groups.forEach(g => g.classList.toggle('constellation--hover-glow', on));
-  if (doDup) dupGroups.forEach(g => g.classList.toggle('constellation--hover-glow', on));
+  if (!entry.glowGroups) entry.glowGroups = svg.querySelectorAll(`g[data-constellation="${c.id}"]`);
+  if (!entry.glowDupGroups) entry.glowDupGroups = mapLayerDup.querySelectorAll(`g[data-constellation="${c.id}"]`);
+  if (doPrimary) entry.glowGroups.forEach(g => g.classList.toggle('constellation--hover-glow', on));
+  if (doDup) entry.glowDupGroups.forEach(g => g.classList.toggle('constellation--hover-glow', on));
 }
 
 export function updateBBoxProximity(screenX, screenY) {
@@ -356,7 +355,6 @@ export function updateBBoxProximity(screenX, screenY) {
     if (now !== entry.inside) {
       entry.inside = now;
       if (now && !rect._hoverLocked && !dupRect._hoverLocked) {
-        playSFX('bboxHover');
         setBBoxGlow(entry, true, side);
       } else if (!now) {
         rect._hoverLocked = false;

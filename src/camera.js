@@ -28,11 +28,13 @@ function ease(t) {
 export function jumpToConstellation(c, clickedBBox, cinematic) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  const letterboxH = cinematic ? vh * 0.12 : 0;
+  const effectiveVh = vh - letterboxH * 2;
   const bb = getConstellationBBox(c);
 
   const targetScale = Math.max(getMinScale(), Math.min(
     vw / bb.w,
-    vh / bb.h,
+    effectiveVh / bb.h,
     3
   ));
   const cx = bb.cx;

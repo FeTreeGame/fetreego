@@ -130,6 +130,7 @@ export function getConstellationBBox(c, padding = 100) {
   } else {
     bw = bh * ratio;
   }
-  return { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx, cy };
+  const radius = Math.sqrt((bw / 2) ** 2 + (bh / 2) ** 2);
+  return { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx, cy, radius };
 }
 

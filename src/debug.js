@@ -76,12 +76,10 @@ export function initDebug() {
     centers.push({ primary: center, dup: centerDup, mapX: centerX });
     elements.push(center, centerDup);
 
-    const bboxRadius = Math.sqrt((w / 2) ** 2 + (h / 2) ** 2);
-
     const proxCircle = document.createElementNS(svgNS, 'circle');
     proxCircle.setAttribute('cx', centerX);
     proxCircle.setAttribute('cy', centerY);
-    proxCircle.setAttribute('r', bboxRadius * 1.3);
+    proxCircle.setAttribute('r', bb.radius * 1.3);
     proxCircle.setAttribute('fill', 'none');
     proxCircle.setAttribute('stroke', color);
     proxCircle.setAttribute('stroke-width', '1');
@@ -93,7 +91,7 @@ export function initDebug() {
     const proxDup = proxCircle.cloneNode();
     dupSvg.appendChild(proxDup);
 
-    proximityCircles.push({ primary: proxCircle, dup: proxDup, mapX: centerX, mapY: centerY, bboxRadius });
+    proximityCircles.push({ primary: proxCircle, dup: proxDup, mapX: centerX });
     elements.push(proxCircle, proxDup);
   });
 

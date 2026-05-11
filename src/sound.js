@@ -78,7 +78,6 @@ const registry = {
   },
 
   // constellation bbox
-  bboxHover: { type: 'procedural', play: () => {} },
   bboxClick: {
     type: 'procedural',
     play: () => {
