@@ -51,6 +51,15 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 - **BGM**: Offline-rendered AudioBuffer loop, FX chain: source → gain → ping-pong delay → feedback reverb → destination
 - **BGM channels**: `activeChannels` array controls which layers render (pad/arp/bass/chime)
 
+## Deployment
+
+- **Repo**: `FeTreeGame/fetreego` (public)
+- **Hosting**: GitHub Pages via Actions (`.github/workflows/deploy.yml`)
+- **URL**: https://fetreegame.github.io/fetreego/
+- **Base path**: `vite.config.js` sets `base: '/fetreego/'`
+- **Asset paths**: Use `import.meta.env.BASE_URL + 'path'` for public assets (not `/path`), otherwise GitHub Pages subdir breaks images
+- **FeTreeOS integration**: Embedded as iframe app in `fetreeos` (`apps.ts` → `type: 'iframe'`)
+
 ## Conventions
 
 - Korean clue text, English code
@@ -61,8 +70,8 @@ Interactive SVG map with horizontal infinite scroll (2-layer wrap), stamp collec
 ## Commands
 
 ```bash
-npm run dev      # dev server (localhost:3030)
-npm run build    # production build
+npm run dev      # dev server (localhost:5173)
+npm run build    # production build → dist/
 npm run preview  # preview production build
 ```
 

@@ -71,7 +71,7 @@ export const stamps = [
     x: 1600,
     y: 400,
     clue: '이것은 무슨 색일까요?',
-    image: '/hints/stamp-010.svg',
+    image: import.meta.env.BASE_URL + 'hints/stamp-010.svg',
     hash: '91515f9862243a0c4e9f5b593515dbb3fedce3f8347814e73795cce98d70b9f7',
   },
   {
@@ -79,7 +79,7 @@ export const stamps = [
     x: 1900,
     y: 550,
     clue: '이것은 무슨 색일까요?',
-    image: '/hints/stamp-011.svg',
+    image: import.meta.env.BASE_URL + 'hints/stamp-011.svg',
     hash: '5751d675c232e47a836a3625e9701b742a81735f269223f7f910f5e35a46446c',
   },
   {
@@ -87,7 +87,7 @@ export const stamps = [
     x: 2200,
     y: 350,
     clue: '이것은 무슨 색일까요?',
-    image: '/hints/stamp-012.svg',
+    image: import.meta.env.BASE_URL + 'hints/stamp-012.svg',
     hash: 'abfa58fa6970af91e0a0350c37c888370d88e9e136bb4d567c67cfc497a767ae',
   },
 ];
